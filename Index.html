@@ -206,17 +206,20 @@ function getToken(){ try { return localStorage.getItem(TOKEN_KEY) || S.token || 
 function setToken(t){ S.token = t || ''; try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
 // ↓↓↓ 把這裡換成你的 Cloudflare Worker 網址（例如 https://minibar-api.你的帳號.workers.dev）
 const API_URL = 'https://minibar-api.alenliu666.workers.dev';
+const APP_VER = '2026.12.05-CF2';
+const TIMES = [];
 async function rawCall(fn, ...args){
   if (API_URL.indexOf('請貼上') >= 0) throw new Error('index.html 裡的 API_URL 還沒設定，請貼上 Cloudflare Worker 的網址');
   const body = fn === 'api' ? {fn: args[0], token: args[1], args: args[2]} : {fn, args};
   loading(true);
   try {
-    let r;
+    let r; const t0 = performance.now();
     try {
       r = await fetch(API_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(body), redirect: 'follow'});
     } catch (e) { throw new Error('連不上伺服器，請確認網路，或 API_URL 是否正確'); }
     let j;
     try { j = await r.json(); } catch (e) { throw new Error('伺服器回應格式錯誤：請確認 API_URL 是否為 Worker 網址'); }
+    TIMES.push({fn: body.fn, total: Math.round(performance.now() - t0), server: j.t || 0}); if (TIMES.length > 30) TIMES.shift();
     if (j.err) throw new Error(j.err);
     return j.ok;
   } finally { loading(false); }
@@ -1402,6 +1405,9 @@ function pMe(){
     <label style="display:block;margin-top:8px">新密碼（至少 4 個字元）<input type="password" id="np" style="width:100%" autocomplete="new-password"></label>
     <label style="display:block;margin-top:8px">再輸入一次新密碼<input type="password" id="np2" style="width:100%" autocomplete="new-password"></label>
     <div class="row" style="margin-top:12px"><button class="btn pri" id="cp">更新密碼</button></div></div>
+    <div class="card" style="max-width:420px"><div class="sec" style="margin-top:0">連線速度測試</div>
+      <p class="hint">版本 ${APP_VER}・後端 ${esc(API_URL.replace(/^https?:\/\//, '').split('/')[0])}</p>
+      <button class="btn" id="spd">開始測試</button><div id="spdOut" style="margin-top:8px"></div></div>
     <div class="card" style="max-width:420px"><div class="sec" style="margin-top:0">登出</div><p class="hint">共用的手機用完請登出。</p><button class="btn red" id="lo">登出</button></div>`;
   $('#cp').onclick = () => run(async () => {
     if ($('#np').value !== $('#np2').value) throw new Error('兩次輸入的新密碼不一樣');
@@ -1409,6 +1415,19 @@ function pMe(){
     setToken(r.token);
     $('#op').value = $('#np').value = $('#np2').value = '';
     toast('密碼已更新');
+  });
+  $('#spd').onclick = () => run(async () => {
+    const rows = [];
+    for (let i = 0; i < 3; i++) {
+      const t0 = performance.now(); await call('apiInit'); const tot = Math.round(performance.now() - t0);
+      const sv = TIMES[TIMES.length - 1].server; rows.push([`第 ${i + 1} 次（登入資料）`, tot, sv, tot - sv]);
+    }
+    for (let i = 0; i < 2; i++) {
+      const t0 = performance.now(); await call('apiHome'); const tot = Math.round(performance.now() - t0);
+      const sv = TIMES[TIMES.length - 1].server; rows.push([`第 ${i + 1} 次（首頁資料）`, tot, sv, tot - sv]);
+    }
+    $('#spdOut').innerHTML = sumTable(['項目', '總時間 ms', '伺服器處理 ms', '網路傳輸 ms'], rows) +
+      '<p class="hint">請把這張表截圖給系統管理員。</p>';
   });
   $('#lo').onclick = () => run(async () => { try { await call('apiLogout'); } catch (e) {} setToken(''); showLogin('已登出'); });
 }
