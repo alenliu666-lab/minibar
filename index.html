@@ -234,7 +234,7 @@ function getToken(){ try { return localStorage.getItem(TOKEN_KEY) || S.token || 
 function setToken(t){ S.token = t || ''; S.prefs = null; try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
 // ↓↓↓ 把這裡換成你的 Cloudflare Worker 網址（例如 https://minibar-api.你的帳號.workers.dev）
 const API_URL = 'https://minibar-api.alenliu666.workers.dev';
-const APP_VER = '2026.12.06-CF8';
+const APP_VER = '2026.12.06-CF9';
 const TIMES = [];
 async function rawCall(fn, ...args){
   if (API_URL.indexOf('請貼上') >= 0) throw new Error('index.html 裡的 API_URL 還沒設定，請貼上 Cloudflare Worker 的網址');
@@ -504,7 +504,8 @@ async function pHome(first){
   // 庫存
   const sMax = Math.max(1, ...d.stock.map(x => x.a + x.b));
   const qa = [['io', '', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"></path></svg>', '出入庫'], ['refill', '', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>', '補入房'], ['swap', 'BULK', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"></path></svg>', '即期更換'], ['matrix', '', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M10 4v16"></path></svg>', '房間效期']].filter(x => can(PAGES[x[0]].p));
-  P().innerHTML = `
+  const ub = d.usage && d.usage.pct >= 70 ? `<div class="card" style="border:1.5px solid var(--red);background:var(--redbg);color:var(--red)" data-go="admin" data-arg="settings"><b>資料庫用量提醒：今天已用 ${d.usage.pct}%</b><div style="font-size:13px;margin-top:4px">讀取 ${d.usage.r.toLocaleString()} / ${d.usage.quota.r.toLocaleString()} 列・寫入 ${d.usage.w.toLocaleString()} / ${d.usage.quota.w.toLocaleString()} 列・請求 ${d.usage.n.toLocaleString()} 次。超過 100% 系統會暫停到早上 8 點（只有管理員看得到這則提醒）。</div></div>` : '';
+  P().innerHTML = ub + `
   ${S.user.perms['出庫'] ? `<button class="cta" data-go="io" data-arg="FILLB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>B倉補足到標準量</button>` : ''}
   <div class="qa">${qa.map(x => `<a data-go="${x[0]}" ${x[1] ? `data-arg="${x[1]}"` : ''}><span>${x[2]}</span>${x[3]}</a>`).join('')}</div>
   <div class="kpis">
@@ -1755,8 +1756,14 @@ function pMe(){
 
 /* ================= 管理：設定 ================= */
 async function pSettings(){
-  const d = await call('apiAdmin');
-  P().innerHTML = `<div class="card">${d.settings.map(s => `<div style="margin-bottom:12px"><label style="display:block;font-weight:600;margin-bottom:4px">${esc(s.k)}</label>
+  const [d, us] = await Promise.all([call('apiAdmin'), call('apiUsage').catch(() => null)]);
+  const bar = (v, q) => { const p = Math.min(100, v / q * 100); return `<div class="tr" style="height:10px"><div style="width:${p}%;background:${p >= 90 ? 'var(--red)' : p >= 70 ? 'var(--yel)' : 'var(--pri)'}"></div></div>`; };
+  const fmt = n => Number(n || 0).toLocaleString();
+  const uc = us ? `<div class="card"><div class="sec" style="margin-top:0">資料庫用量（今天，估算）</div>
+    ${[['讀取', us.today.r, us.today.quota.r, '列'], ['寫入', us.today.w, us.today.quota.w, '列'], ['請求', us.today.n, us.today.quota.n, '次']].map(x => `<div class="hb" style="grid-template-columns:44px 1fr 170px"><span>${x[0]}</span>${bar(x[1], x[2])}<span class="v">${fmt(x[1])} / ${fmt(x[2])} ${x[3]}（${(x[1] / x[2] * 100).toFixed(1)}%）</span></div>`).join('')}
+    <p class="hint">Cloudflare 免費方案每天的額度，台灣時間早上 8 點重置。達 70%、90% 時首頁會提醒管理員，並寄信到「管理員信箱」。數字由系統自己累計，跟 Cloudflare 後台可能有些微差異。</p>
+    ${us.hist.length ? sumTable(['額度日（早上 8 點起算）', '讀取', '寫入', '請求', '最高用量'], us.hist.map(h => [h.d, fmt(h.r), fmt(h.w), fmt(h.n), Math.max(h.r / us.today.quota.r, h.w / us.today.quota.w, h.n / us.today.quota.n) * 100 >= 0.1 ? (Math.max(h.r / us.today.quota.r, h.w / us.today.quota.w, h.n / us.today.quota.n) * 100).toFixed(1) + '%' : '<0.1%'])) : ''}</div>` : '';
+  P().innerHTML = uc + `<div class="card">${d.settings.map(s => `<div style="margin-bottom:12px"><label style="display:block;font-weight:600;margin-bottom:4px">${esc(s.k)}</label>
     <input class="sv" data-k="${esc(s.k)}" value="${esc(s.v)}" style="width:100%;max-width:520px"><div class="hint">${esc(s.d)}</div></div>`).join('')}</div>
     <div class="card"><div class="sec" style="margin-top:0">測試</div><p class="hint">系統每 10 分鐘自動檢查一次，並依上面的時間執行；信件由 Google（Apps Script）代為寄出，按下按鈕後約 10 分鐘內會收到。</p>
     <div class="row" style="margin-top:8px"><button class="btn" id="rd">立即執行每日檢查</button><button class="btn" id="rw">立即寄出週報</button></div></div>
