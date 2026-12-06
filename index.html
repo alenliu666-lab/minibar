@@ -122,6 +122,12 @@ tr.grp td{background:var(--seg);font-weight:700}
 .jl .jsum{border-bottom:0;font-weight:700}
 table.pt th,table.pt td,table.lt th,table.lt td{white-space:nowrap}
 table.pt .st{position:sticky;left:0;background:var(--card);z-index:1}
+.rh2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.seg.sm button{padding:5px 12px;font-size:13px}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.sg .si{background:var(--seg);border-radius:12px;padding:9px 11px;line-height:1.5}
+.sg .st{font-size:13px;color:var(--mute);font-weight:600}
+.sg .su{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ok);color:#fff;padding:12px 20px;border-radius:14px;display:none;z-index:120;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 .sec{font-weight:700;margin:14px 0 8px;font-size:15px}
 .muted{color:var(--mute)}
@@ -228,7 +234,7 @@ function getToken(){ try { return localStorage.getItem(TOKEN_KEY) || S.token || 
 function setToken(t){ S.token = t || ''; S.prefs = null; try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
 // ↓↓↓ 把這裡換成你的 Cloudflare Worker 網址（例如 https://minibar-api.你的帳號.workers.dev）
 const API_URL = 'https://minibar-api.alenliu666.workers.dev';
-const APP_VER = '2026.12.06-CF5';
+const APP_VER = '2026.12.06-CF8';
 const TIMES = [];
 async function rawCall(fn, ...args){
   if (API_URL.indexOf('請貼上') >= 0) throw new Error('index.html 裡的 API_URL 還沒設定，請貼上 Cloudflare Worker 的網址');
@@ -291,8 +297,8 @@ async function loadRecent(more){
       <div>${act(d)}</div></div>`).join('');
   const moreBtn = R.more ? '<div style="text-align:center;padding-top:10px"><button class="btn sm" id="rmore">載入更早的登記</button></div>' : '';
   if (more && $('#rlist')) { $('#rmore') && $('#rmore').parentNode.remove(); $('#rlist').insertAdjacentHTML('beforeend', html); $('#rbox').insertAdjacentHTML('beforeend', moreBtn); }
-  else $('#recent').innerHTML = `<div class="card" id="rbox"><div class="rh"><b>${R.admin ? '所有登記（管理員可撤回任何一張）' : '最近 ' + R.days + ' 天的登記'}</b><span class="hint" style="margin:0">${R.admin ? '輸入錯誤可按「撤回」' : '自己登記的單輸入錯誤可按「撤回」'}</span></div><div id="rlist">` +
-    (html || `<p class="hint">${R.admin ? '還沒有登記' : '最近 ' + R.days + ' 天沒有登記'}</p>`) + '</div>' + moreBtn + '</div>';
+  else $('#recent').innerHTML = `<div class="card" id="rbox"><div class="rh"><b>${(R.days ? '最近 ' + R.days + ' 天的登記' : '所有登記') + (R.admin ? '（管理員可撤回任何人的單）' : '')}</b><span class="hint" style="margin:0">${R.admin ? '輸入錯誤可按「撤回」' : '自己登記的單輸入錯誤可按「撤回」'}</span></div><div id="rlist">` +
+    (html || `<p class="hint">${R.days ? '最近 ' + R.days + ' 天沒有登記' : '還沒有登記'}</p>`) + '</div>' + moreBtn + '</div>';
   if ($('#rmore')) $('#rmore').onclick = () => run(() => loadRecent(true));
 }
 const locName2 = l => (l === 'A' || l === 'B' || /^\d/.test(l)) ? locName(l) : l;
@@ -396,6 +402,9 @@ const PAGES = {
   daily:  {g:'查詢與報表', t:'每日補入房統整', p:'報表', fn:pDaily},
   log:    {g:'查詢與報表', t:'異動明細', p:'報表', fn:pLog},
   month:  {g:'查詢與報表', t:'月結報表', p:'報表', fn:pMonth},
+  trend:  {g:'查詢與報表', t:'消耗排行與趨勢', p:'報表', fn:pTrend},
+  reorder:{g:'查詢與報表', t:'進貨建議', p:'報表', fn:pReorder},
+  staff:  {g:'查詢與報表', t:'人員作業統計', p:'報表', fn:pStaff},
   admin:  {g:'系統管理', t:'系統管理', p:'管理', fn:pAdmin},
   me:     {g:'我的帳號', t:'修改密碼 / 登出', fn:pMe}
 };
@@ -506,6 +515,7 @@ async function pHome(first){
     <div class="kpi y"><div class="l"><i></i>全館 ≤${d.notify} 天</div><div class="v">${d.near90Qty}<small>個</small></div></div>
     <div class="kpi x"><div class="l"><i></i>已過期</div><div class="v">${d.expired}<small>個</small></div></div>
   </div>
+  <div class="card" id="sumBox"></div>
   <div class="dash">
     <div class="card"><div class="sec" style="margin-top:0">全館效期分布（數量）</div>
       <div class="stack">${bk.filter(x => x.v).map(x => `<div style="width:${x.v / bkTot * 100}%;background:${x.c}" title="${x.l}：${x.v}"></div>`).join('') || '<div style="width:100%;background:var(--track)"></div>'}</div>
@@ -534,6 +544,7 @@ async function pHome(first){
       ${d.nearAB.length ? sumTable(['位置', '品項', '效期', '剩餘', '數量'], d.nearAB.map(l => [locName(l.loc), IT(l.itemId).zh, l.exp, l.days < 0 ? '已過期' : l.days + '天', l.qty]), 4) : '<p class="muted">沒有</p>'}
     </div>
   </div>`;
+  daySum(S.sumDay || S.today);
   if (first === true && rooms.length) {
     const body = `<p>以下 <b>${rooms.length}</b> 間房有品項剩不到 ${d.near} 天，請安排更換：</p>` +
       sumTable(['房號', '品項', '效期', '剩餘天數'], d.nearRoom.map(l => [l.loc, IT(l.itemId).zh, l.exp, l.days < 0 ? '已過期' : l.days]));
@@ -609,7 +620,7 @@ function pOut(op, H){
     '轉出': '從 A 倉轉出給其他單位（正常品與即期品都可轉出）。',
     '出庫': '從 A 倉出庫到 B 倉或直接到房間。批次預設先進先出（最早到期），可自行更換。',
     '即期販售': '從 A 倉即期品做館內販售。',
-    '破損過期': '登記後該數量會移到 A 倉暫存，狀態為「破損待申報 / 過期待申報」，到「破損過期申報」頁標記已申報後才會扣除。'
+    '破損過期': '登記後該數量會移到 A 倉暫存，狀態為「破損待申報 / 過期待申報」，到「破損過期申報」頁標記已申報後才會扣除。<br><b>房間破損</b>會同時從 B 倉（先進先出）補相同品項、相同數量進房，不算客人消耗，不用再另外補入房。'
   };
   const st = {'轉出': ['正常', '即期'], '出庫': ['正常'], '即期販售': ['即期'], '破損過期': ['正常', '即期']}[op];
   H.innerHTML = `<div class="card"><div class="row">${head}<label style="flex:1;min-width:180px">備註<input id="note" placeholder="選填"></label>
@@ -693,9 +704,20 @@ function pOut(op, H){
     let info = '來源：<b>' + esc(locName(srcLoc())) + '</b>';
     if (op === '轉出') { req.unit = $('#unit').value; if (!req.unit) throw new Error('請選擇轉出單位'); info += '　轉出到：<b>' + esc(req.unit) + '</b>'; }
     if (op === '出庫') { req.dest = $('#dest').value === 'B' ? 'B' : $('#dRoom').value; if (!req.dest) throw new Error('請選擇房號'); info += '　出庫到：<b>' + esc(locName(req.dest)) + '</b>'; }
-    if (op === '破損過期') { req.kind = $('#kind').value; info += '　類型：<b>' + req.kind + '</b>（移至 A 倉待申報）'; }
+    if (op === '破損過期') { req.kind = $('#kind').value; info += '　類型：<b>' + req.kind + '</b>（移至 A 倉待申報）'; if (req.kind === '破損' && $('#src').value === 'R') info += '<br>同時從 <b>' + esc(locName('B')) + '</b> 補相同品項、相同數量進房（先進先出）'; }
     if (op === '即期販售') info += '　用途：<b>館內販售</b>';
-    const ok = await confirmBox('確認' + (op === '破損過期' ? '破損/過期登記' : op), '<p>' + info + '</p>' + sumTable(['品項', '效期', '狀態', '數量'], show, 3));
+    let shortHtml = '';
+    if (op === '破損過期' && req.kind === '破損' && $('#src').value === 'R') {
+      const need = {}; lines.forEach(l => { const lot = Object.values(lotsBy).flat().find(x => x.id === l.lotId); need[lot.itemId] = (need[lot.itemId] || 0) + l.qty; });
+      const AB = await call('apiLots', {locs: ['A', 'B'], status: ['正常']});
+      const hv = (loc, id) => AB.filter(x => x.loc === loc && x.itemId === id).reduce((a, x) => a + x.qty, 0);
+      const sh = [], noA = [];
+      Object.keys(need).forEach(id => { const b = hv('B', id), a = hv('A', id), lack = need[id] - b; if (lack > 0) { sh.push([IT(id).zh, need[id], b, lack]); if (lack > a) noA.push(IT(id).zh + '（缺 ' + lack + '，' + locName('A') + '只有 ' + a + '）'); } });
+      if (noA.length) throw new Error(locName('B') + '和' + locName('A') + '都不夠補：' + noA.join('、'));
+      if (sh.length) { req.useA = true; shortHtml = `<p style="color:var(--red)"><b>${esc(locName('B'))}庫存不足</b>，不足的數量要改由 <b>${esc(locName('A'))}</b> 補進房間嗎？</p>` + sumTable(['品項', '需要', esc(locName('B')) + '現有', '改由' + esc(locName('A')) + '補'], sh); }
+    }
+    const ttl = '確認' + (op === '破損過期' ? '破損/過期登記' : op), body = '<p>' + info + '</p>' + sumTable(['品項', '效期', '狀態', '數量'], show, 3);
+    const ok = shortHtml ? await modal(ttl, body + shortHtml, [{t:'取消', v:false}, {t:'用' + locName('A') + '補並送出', cls:'pri', v:true}]) : await confirmBox(ttl, body);
     if (!ok) return;
     const r = await call('apiSubmit', req);
     toast('完成（單號 ' + r.doc + '）');
@@ -1205,7 +1227,7 @@ async function pStock(){
 /* 每日補入房統整：排列方式由每個人自訂，記在帳號上 */
 const DAILY_DEF = {view:'join', g1:'item', g2:'', expand:'room', types:['補入房', '即期更換-換入'], cols:['date', 'time', 'room', 'type', 'item', 'exp', 'qty', 'user'],
   roomSort:'room', order:[], showSum:true, showDay:true};
-const DTYPE = {'補入房':'補入房', '即期更換-換入':'即期換入', '即期更換-換出':'即期換出'};
+const DTYPE = {'補入房':'補入房', '即期更換-換入':'即期換入', '即期更換-換出':'即期換出', '破損補入':'破損補入'};
 const DIMS = {item:'品項', room:'房號', floor:'樓層', user:'人員', date:'日期', type:'類別', exp:'效期'};
 const LCOLS = {date:'日期', time:'時間', doc:'單號', floor:'樓層', room:'房號', type:'類別', item:'品項', exp:'效期', qty:'數量', user:'人員'};
 const floorOf = room => { const r = S.rooms.find(x => x.room === room); return String((r && r.floor) || String(room).slice(0, -2)); };
@@ -1363,9 +1385,119 @@ function pDaily(){
   q();
 }
 
+
+/* ================= 首頁：作業統整 ================= */
+function daySum(d){
+  S.sumDay = d;
+  const y = (() => { const t = new Date(Date.UTC(...S.today.split('-').map((x, i) => i === 1 ? x - 1 : +x)) - 864e5); return t.toISOString().slice(0, 10); })();
+  call('apiDaySummary', d).then(r => {
+    const box = $('#sumBox'); if (!box || S.page !== 'home') return;
+    const lab = d === S.today ? '今日' : d === y ? '昨日' : d;
+    const unit = g => g.type === '補入房' || g.type === '即期更換' ? `<b>${g.rooms}</b> 間・<b>${g.qty}</b> 個` : `<b>${g.docs}</b> 筆・<b>${g.qty}</b> 個`;
+    box.innerHTML = `<div class="rh2"><div class="sec" style="margin:0">${lab}作業統整 <span class="muted" style="font-weight:400">${esc(d)}</span></div>
+      <div class="seg sm" style="margin:0"><button data-d="${S.today}" class="${d === S.today ? 'on' : ''}">今天</button><button data-d="${y}" class="${d === y ? 'on' : ''}">昨天</button></div></div>` +
+      (r.groups.length ? `<div class="sg">${r.groups.map(g => `<div class="si"><div class="st">${esc(g.type === '撤回' ? '撤回（更正）' : g.type)}</div><div>${g.type === '撤回' ? `<b>${g.docs}</b> 筆` : unit(g)}</div><div class="muted su">${g.users.map(esc).join('、')}</div></div>`).join('')}</div>` +
+        (r.damage.length ? `<div class="hint" style="margin-top:8px">破損／過期：${r.damage.map(x => esc(x.item) + ' ' + x.qty + '（' + x.type + '）').join('、')}</div>` : '') +
+        `<div class="hint" style="margin-top:6px">登記人員：${r.users.map(u => esc(u.user) + ' ' + u.docs + ' 單').join('、')}</div>`
+        : `<p class="muted" style="margin:8px 0 0">${lab}還沒有任何登記</p>`);
+    $$('#sumBox [data-d]').forEach(b => b.onclick = () => daySum(b.dataset.d));
+  }).catch(() => {});
+}
+
+/* ================= 人員作業統計 ================= */
+function pStaff(){
+  const m0 = S.today.slice(0, 8) + '01';
+  P().innerHTML = `<div class="card"><div class="row"><label>起日<input type="date" id="f" value="${m0}"></label><label>迄日<input type="date" id="t" value="${S.today}"></label>
+    <button class="btn" id="dt">今天</button><button class="btn" id="dm">本月</button><button class="btn pri" id="q">查詢</button></div>
+    <p class="hint">已撤回的單不計。「間次」= 每天每間房算 1 次（同一天同一間補兩次只算 1）。</p></div><div id="out"></div>`;
+  const q = () => run(async () => {
+    const L = await call('apiStaffStats', {from: $('#f').value, to: $('#t').value});
+    const g = (x, k, f) => (x.t[k] || {})[f] || 0;
+    const H = ['人員', '有登記的天數', '單數', '補入房間次', '補入房數量', '即期更換間次', '即期更換數量', '破損／過期筆數', '出入庫筆數', '盤點調整筆數', '撤回筆數'];
+    const X = L.map(x => [x.user, x.days, x.docs, g(x, '補入房', 'rooms'), g(x, '補入房', 'qty'), g(x, '即期更換', 'rooms'), g(x, '即期更換', 'qty'),
+      g(x, '破損', 'docs') + g(x, '過期', 'docs'), ['進貨', '轉入', '轉出', '出庫'].reduce((a, k) => a + g(x, k, 'docs'), 0), g(x, '盤點調整', 'docs'), g(x, '撤回', 'docs')]);
+    const tag = $('#f').value === $('#t').value ? $('#f').value : $('#f').value + '至' + $('#t').value;
+    $('#out').innerHTML = `<div class="card">${X.length ? `<div class="tw"><table class="t pt"><thead><tr>${H.map((h, i) => `<th class="${i ? 'n' : ''}">${h}</th>`).join('')}</tr></thead><tbody>${X.map(r => '<tr>' + r.map((v, i) => `<td class="${i ? 'n' : 'st'}">${esc(v)}</td>`).join('') + '</tr>').join('')}</tbody></table></div>
+      <div class="row noprint" style="margin-top:8px"><button class="btn" id="ex">匯出</button></div>` : '<p class="muted">這段期間沒有登記</p>'}</div>`;
+    if ($('#ex')) $('#ex').onclick = () => run(() => exportT('人員作業統計_' + tag, H, X));
+  });
+  $('#dt').onclick = () => { $('#f').value = $('#t').value = S.today; q(); };
+  $('#dm').onclick = () => { $('#f').value = m0; $('#t').value = S.today; q(); };
+  $('#q').onclick = q; q();
+}
+
+/* ================= 消耗排行與趨勢 ================= */
+function pTrend(){
+  P().innerHTML = `<div class="card"><div class="row"><label>期間<select id="mn"><option value="3">近 3 個月</option><option value="6" selected>近 6 個月</option><option value="12">近 12 個月</option></select></label></div>
+    <p class="hint">消耗量 = 補入房數量（補多少代表客人用了多少），已撤回的單不計。本月是到今天為止的數字。</p></div><div id="out"></div>`;
+  const q = () => run(async () => {
+    const r = await call('apiTrend', {months: +$('#mn').value});
+    const M = r.months, cur = M[M.length - 1], prev = M[M.length - 2];
+    const byItem = {}, byFloor = {}, byMonth = {}; M.forEach(m => byMonth[m] = 0);
+    r.rows.forEach(x => {
+      const it = byItem[x.id] = byItem[x.id] || {tot: 0, m: {}}; it.tot += x.q; it.m[x.m] = (it.m[x.m] || 0) + x.q;
+      const fl = byFloor[x.f || '?'] = byFloor[x.f || '?'] || {tot: 0, m: {}}; fl.tot += x.q; fl.m[x.m] = (fl.m[x.m] || 0) + x.q;
+      if (byMonth[x.m] !== undefined) byMonth[x.m] += x.q;
+    });
+    const fr = {}; r.floorRooms.forEach(x => fr[x.f] = x.n);
+    const chg = (a, b) => b ? ((a - b) / b * 100).toFixed(0) + '%' : (a ? '新增' : '—');
+    const mMax = Math.max(1, ...M.map(m => byMonth[m]));
+    const items = Object.keys(byItem).sort((a, b) => byItem[b].tot - byItem[a].tot);
+    const iMax = Math.max(1, ...items.map(id => byItem[id].tot));
+    const floors = Object.keys(byFloor).sort((a, b) => byFloor[b].tot - byFloor[a].tot);
+    const per = f => fr[f] ? (byFloor[f].tot / fr[f]).toFixed(1) : '—';
+    const fMax = Math.max(1, ...floors.map(f => +per(f) || 0));
+    const H1 = ['排名', '品項', '期間合計', '本月', '上月', '較上月'];
+    const X1 = items.map((id, i) => [i + 1, IT(id).zh, byItem[id].tot, byItem[id].m[cur] || 0, prev ? byItem[id].m[prev] || 0 : 0, prev ? chg(byItem[id].m[cur] || 0, byItem[id].m[prev] || 0) : '—']);
+    const H2 = ['排名', '樓層', '房間數', '期間合計', '每房平均', '本月', '上月'];
+    const X2 = floors.map((f, i) => [i + 1, f === '?' ? '其他' : f + 'F', fr[f] || 0, byFloor[f].tot, per(f), byFloor[f].m[cur] || 0, prev ? byFloor[f].m[prev] || 0 : 0]);
+    const H3 = ['品項'].concat(M.map(m => m.slice(2).replace('-', '/'))).concat(['合計']);
+    const X3 = items.map(id => [IT(id).zh].concat(M.map(m => byItem[id].m[m] || 0)).concat([byItem[id].tot]));
+    X3.push(['合計'].concat(M.map(m => byMonth[m])).concat([M.reduce((a, m) => a + byMonth[m], 0)]));
+    $('#out').innerHTML = !r.rows.length ? '<div class="card muted">這段期間沒有補入房紀錄</div>' : `
+      <div class="card"><div class="sec" style="margin-top:0">每月消耗量</div>
+        <div class="vb">${M.map(m => `<div class="c" title="${m}：${byMonth[m]}"><div style="height:${byMonth[m] / mMax * 100}%;background:var(--pri)"></div></div>`).join('')}</div>
+        <div class="vx">${M.map(m => `<span>${m.slice(2).replace('-', '/')}</span>`).join('')}</div>
+        <div class="vx">${M.map(m => `<span><b>${byMonth[m]}</b></span>`).join('')}</div></div>
+      <div class="card"><div class="sec" style="margin-top:0">品項消耗排行</div>
+        ${items.map((id, i) => `<div class="hb" style="grid-template-columns:130px 1fr 110px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${i + 1}. ${esc(IT(id).zh)}</span><div class="tr"><div style="width:${byItem[id].tot / iMax * 100}%;background:var(--pri)"></div></div><span class="v">${byItem[id].tot}　<span class="muted">${prev ? chg(byItem[id].m[cur] || 0, byItem[id].m[prev] || 0) : ''}</span></span></div>`).join('')}
+        <p class="hint">右邊灰字 = 本月較上月的變化。</p>${sumTable(H1, X1)}<div class="row noprint" style="margin-top:8px"><button class="btn" id="e1">匯出品項排行</button></div></div>
+      <div class="card"><div class="sec" style="margin-top:0">樓層消耗排行（每房平均）</div>
+        ${floors.map(f => `<div class="hb" style="grid-template-columns:52px 1fr 110px"><span>${f === '?' ? '其他' : esc(f) + 'F'}</span><div class="tr"><div style="width:${(+per(f) || 0) / fMax * 100}%;background:var(--second)"></div></div><span class="v">${per(f)}／房　<span class="muted">${byFloor[f].tot}</span></span></div>`).join('')}
+        <p class="hint">依「每房平均」比較，房間數不同的樓層也能公平比較；灰字為期間合計。</p>${sumTable(H2, X2)}<div class="row noprint" style="margin-top:8px"><button class="btn" id="e2">匯出樓層排行</button></div></div>
+      <div class="card"><div class="sec" style="margin-top:0">各品項每月消耗</div>${sumTable(H3, X3)}<div class="row noprint" style="margin-top:8px"><button class="btn" id="e3">匯出每月消耗</button></div></div>`;
+    const tag = M[0] + '至' + cur;
+    if ($('#e1')) { $('#e1').onclick = () => run(() => exportT('品項消耗排行_' + tag, H1, X1)); $('#e2').onclick = () => run(() => exportT('樓層消耗排行_' + tag, H2, X2)); $('#e3').onclick = () => run(() => exportT('每月消耗_' + tag, H3, X3)); }
+  });
+  $('#mn').onchange = q; q();
+}
+
+/* ================= 進貨建議 ================= */
+function pReorder(){
+  P().innerHTML = `<div class="card"><div class="row"><label>用量計算期間<select id="dy"><option value="30" selected>近 30 天</option><option value="60">近 60 天</option><option value="90">近 90 天</option></select></label>
+    <label>希望備貨天數<input type="number" id="cv" value="30" min="1" step="1" inputmode="numeric" style="width:90px"></label><button class="btn pri" id="q">計算</button></div>
+    <p class="hint">用量 = 補入房 + 即期換入 + 破損補入（送進房間的數量），已撤回的單不計。<br>可撐天數 = （${esc(locName('A'))}正常品 + ${esc(locName('B'))}）÷ 日均用量。<br>建議進貨量 = 日均用量 × 備貨天數 + 安全庫存 − 現有（${esc(locName('A'))}正常品 + ${esc(locName('B'))}），小於 0 就不用進。</p></div><div id="out"></div>`;
+  const q = () => run(async () => {
+    const r = await call('apiReorder', {days: +$('#dy').value});
+    const cover = Math.max(1, Math.floor(+$('#cv').value || 30));
+    const L = r.items.map(x => { const use = x.rf + x.sw + x.dm, avg = use / r.days, have = x.a + x.b;
+      return {x, use, avg, have, left: avg > 0 ? have / avg : Infinity, sug: Math.max(0, Math.ceil(avg * cover + x.safe - have))}; })
+      .sort((a, b) => a.left - b.left);
+    const H = ['品項', '期間用量', '日均', locName('A') + '正常', locName('B'), '可撐天數', '安全庫存', '建議進貨'];
+    const X = L.map(o => [IT(o.x.id).zh, o.use, o.avg.toFixed(1), o.x.a, o.x.b, o.left === Infinity ? '—' : Math.floor(o.left), o.x.safe, o.sug]);
+    const need = L.filter(o => o.sug > 0).length;
+    $('#out').innerHTML = `<div class="card"><div class="sec" style="margin-top:0">建議進貨（備貨 ${cover} 天）　<span class="muted" style="font-weight:400">${need} 個品項需要進貨</span></div>
+      <div class="tw"><table class="t pt"><thead><tr>${H.map((h, i) => `<th class="${i ? 'n' : ''}">${esc(h)}</th>`).join('')}</tr></thead><tbody>${L.map((o, k) => `<tr>${X[k].map((v, i) => `<td class="${i ? 'n' : 'st'}"${i === 5 && o.left < cover ? ' style="color:var(--red);font-weight:700"' : ''}${i === 7 && o.sug ? ' style="font-weight:700"' : ''}>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <p class="hint">紅字 = 可撐天數少於備貨天數。這是依過去用量估算，旺季、活動或新品項請自行加減。</p>
+      <div class="row noprint" style="margin-top:8px"><button class="btn" id="ex">匯出</button></div></div>`;
+    $('#ex').onclick = () => run(() => exportT('進貨建議_' + S.today, H, X));
+  });
+  $('#q').onclick = q; $('#dy').onchange = q; q();
+}
+
 /* ================= 異動明細 ================= */
 function pLog(){
-  const types = ['進貨', '轉入', '轉出', '出庫', '補入房', '房內消耗', '即期更換-換出', '即期更換-換入', '即期販售', '破損', '過期', '自動過期', '申報扣除', '期初匯入', '盤點增加', '盤點減少', '資料修正增加', '資料修正減少'];
+  const types = ['進貨', '轉入', '轉出', '出庫', '補入房', '房內消耗', '即期更換-換出', '即期更換-換入', '即期販售', '破損', '破損補入', '過期', '自動過期', '申報扣除', '期初匯入', '盤點增加', '盤點減少', '資料修正增加', '資料修正減少', '撤回'];
   const t0 = new Date(Date.UTC(...S.today.split('-').map((x, i) => i === 1 ? x - 1 : +x)) - 6 * 864e5).toISOString().slice(0, 10);
   P().innerHTML = `<div class="card"><div class="row"><label>起日<input type="date" id="f" value="${t0}"></label><label>迄日<input type="date" id="t" value="${S.today}"></label>
     <label>類別<select id="ty"><option value="">全部</option>${types.map(t => `<option>${t}</option>`).join('')}</select></label>
