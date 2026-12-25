@@ -234,7 +234,7 @@ function getToken(){ try { return localStorage.getItem(TOKEN_KEY) || S.token || 
 function setToken(t){ S.token = t || ''; S.prefs = null; try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
 // ↓↓↓ 把這裡換成你的 Cloudflare Worker 網址（例如 https://minibar-api.你的帳號.workers.dev）
 const API_URL = 'https://minibar-api.alenliu666.workers.dev';
-const APP_VER = '2026.12.06-CF9';
+const APP_VER = '2026.12.25-CF10';
 const TIMES = [];
 async function rawCall(fn, ...args){
   if (API_URL.indexOf('請貼上') >= 0) throw new Error('index.html 裡的 API_URL 還沒設定，請貼上 Cloudflare Worker 的網址');
@@ -271,8 +271,8 @@ function toast(msg){
   t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(() => t.style.display = 'none', doc ? 8000 : 3500);
 }
 /* ---------- 撤回：權限跟該作業相同 ---------- */
-const UNDO_PERM = {IN:'進貨', TI:'轉入', TO:'轉出', IS:'出庫', RF:'補入房', BR:'補入房', SW:'即期更換', BS:'即期更換', SL:'即期販售', DM:'破損過期', DC:'申報', AD:'盤點調整', OP:'管理', OR:'管理', FX:'管理'};
-const RECENT_CODES = {io:['IN','TI','TO','IS'], refill:['RF','BR'], swap:['SW','BS'], sale:['SL'], dmg:['DM'], adj:['AD'], decl:['DC']};
+const UNDO_PERM = {IN:'進貨', TI:'轉入', TO:'轉出', IS:'出庫', RF:'補入房', BR:'補入房', SW:'即期更換', BS:'即期更換', SL:'即期販售', SA:'*', DM:'破損過期', DC:'申報', AD:'盤點調整', OP:'管理', OR:'管理', FX:'管理'};
+const RECENT_CODES = {io:['IN','TI','TO','IS'], refill:['RF','BR'], swap:['SW','BS'], sale:['SL'], sell:['SA'], dmg:['DM'], adj:['AD'], decl:['DC']};
 async function undoDoc(doc){
   $('#toast').style.display = 'none';
   const ok = await modal('撤回這張單？', `<p>單號 <b>${esc(doc)}</b></p><p>這張單的所有數量會反向還原（例如補入房會把品項退回 ${esc(locName('B'))}、房內被扣的消耗也會補回）。</p><p class="hint">撤回會留下一筆「撤回」紀錄，異動明細查得到。若東西已經被後續作業用掉，系統會擋下並告訴你哪一項不夠。</p>`,
@@ -391,6 +391,7 @@ const PAGES = {
   io:     {g:'作業登記', t:'出入庫登記', p:['進貨', '轉入', '轉出', '出庫'], fn:pIO},
   refill: {g:'作業登記', t:'補入房', p:'補入房', fn:a => modeSeg('refill', a)},
   swap:   {g:'作業登記', t:'即期更換', p:'即期更換', fn:a => modeSeg('swap', a)},
+  sell:   {g:'作業登記', t:'銷售', fn:() => pOut('銷售')},
   sale:   {g:'作業登記', t:'即期販售', p:'即期販售', fn:() => pOut('即期販售')},
   dmg:    {g:'作業登記', t:'破損 / 過期', p:'破損過期', fn:() => pOut('破損過期')},
   adj:    {g:'作業登記', t:'盤點調整', p:'盤點調整', fn:pAdjust},
@@ -408,7 +409,7 @@ const PAGES = {
   admin:  {g:'系統管理', t:'系統管理', p:'管理', fn:pAdmin},
   me:     {g:'我的帳號', t:'修改密碼 / 登出', fn:pMe}
 };
-const can = p => !p || (Array.isArray(p) ? p.some(x => S.user.perms[x]) : S.user.perms[p]);
+const can = p => !p || p === '*' || (Array.isArray(p) ? p.some(x => S.user.perms[x]) : S.user.perms[p]);
 function buildNav(){
   let h = '', g = null;
   Object.keys(PAGES).forEach(k => {
@@ -503,11 +504,11 @@ async function pHome(first){
   const fl = d.floors;
   // 庫存
   const sMax = Math.max(1, ...d.stock.map(x => x.a + x.b));
-  const qa = [['io', '', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"></path></svg>', '出入庫'], ['refill', '', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>', '補入房'], ['swap', 'BULK', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"></path></svg>', '即期更換'], ['matrix', '', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M10 4v16"></path></svg>', '房間效期']].filter(x => can(PAGES[x[0]].p));
+  const qa = [['io', '', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"></path></svg>', '出入庫'], ['refill', '', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>', '補入房'], ['sell', '', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"></path></svg>', '銷售'], ['swap', 'BULK', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"></path></svg>', '即期更換'], ['matrix', '', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M10 4v16"></path></svg>', '房間效期']].filter(x => can(PAGES[x[0]].p));
   const ub = d.usage && d.usage.pct >= 70 ? `<div class="card" style="border:1.5px solid var(--red);background:var(--redbg);color:var(--red)" data-go="admin" data-arg="settings"><b>資料庫用量提醒：今天已用 ${d.usage.pct}%</b><div style="font-size:13px;margin-top:4px">讀取 ${d.usage.r.toLocaleString()} / ${d.usage.quota.r.toLocaleString()} 列・寫入 ${d.usage.w.toLocaleString()} / ${d.usage.quota.w.toLocaleString()} 列・請求 ${d.usage.n.toLocaleString()} 次。超過 100% 系統會暫停到早上 8 點（只有管理員看得到這則提醒）。</div></div>` : '';
   P().innerHTML = ub + `
   ${S.user.perms['出庫'] ? `<button class="cta" data-go="io" data-arg="FILLB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>B倉補足到標準量</button>` : ''}
-  <div class="qa">${qa.map(x => `<a data-go="${x[0]}" ${x[1] ? `data-arg="${x[1]}"` : ''}><span>${x[2]}</span>${x[3]}</a>`).join('')}</div>
+  <div class="qa" style="grid-template-columns:repeat(${qa.length},1fr)">${qa.map(x => `<a data-go="${x[0]}" ${x[1] ? `data-arg="${x[1]}"` : ''}><span>${x[2]}</span>${x[3]}</a>`).join('')}</div>
   <div class="kpis">
     <div class="kpi r" ${canSwap ? 'data-go="swap" data-arg="BULK" style="cursor:pointer"' : ''}><div class="l"><i></i>需更換房間（≤${d.near}天）</div><div class="v">${rooms.length}<small>間</small></div></div>
     <div class="kpi"><div class="l"><i></i>今日補入房</div><div class="v">${d.todayRefill}<small>個</small></div></div>
@@ -615,20 +616,23 @@ function pOut(op, H){
   let head = '';
   if (op === '轉出') head = `<label>轉出單位<select id="unit"><option value="">— 選擇 —</option>${units.map(u => `<option>${esc(u)}</option>`).join('')}</select></label>`;
   if (op === '出庫') head = `<label>出庫到<select id="dest"><option value="B">B倉（中繼站）</option><option value="R">房間</option></select></label><label id="dRoomL" style="display:none">房號${roomSel('dRoom')}</label><button class="btn" id="fillB" type="button">B倉補足到標準量</button>`;
+  if (op === '銷售') head = `<label>從哪個倉庫拿<select id="src"><option value="A">A倉</option><option value="B">B倉</option></select></label>
+    <label>賣到<select id="to"><option value="櫃台">櫃台</option><option value="R">房號</option></select></label><label id="tRoomL" style="display:none">房號${roomSel('tRoom')}</label>`;
   if (op === '破損過期') head = `<label>類型<select id="kind"><option>破損</option><option>過期</option></select></label>
     <label>發生位置<select id="src"><option value="A">A倉</option><option value="B">B倉</option><option value="R">房間</option></select></label><label id="sRoomL" style="display:none">房號${roomSel('sRoom')}</label>`;
   const tips = {
     '轉出': '從 A 倉轉出給其他單位（正常品與即期品都可轉出）。',
     '出庫': '從 A 倉出庫到 B 倉或直接到房間。批次預設先進先出（最早到期），可自行更換。',
     '即期販售': '從 A 倉即期品做館內販售。',
+    '銷售': '賣出正常品，數量直接從所選倉庫扣掉。選房號只是記錄賣給哪一間，不會增加該房的 Minibar 庫存。即期品請用「即期販售」。',
     '破損過期': '登記後該數量會移到 A 倉暫存，狀態為「破損待申報 / 過期待申報」，到「破損過期申報」頁標記已申報後才會扣除。<br><b>房間破損</b>會同時從 B 倉（先進先出）補相同品項、相同數量進房，不算客人消耗，不用再另外補入房。'
   };
-  const st = {'轉出': ['正常', '即期'], '出庫': ['正常'], '即期販售': ['即期'], '破損過期': ['正常', '即期']}[op];
+  const st = {'轉出': ['正常', '即期'], '出庫': ['正常'], '銷售': ['正常'], '即期販售': ['即期'], '破損過期': ['正常', '即期']}[op];
   H.innerHTML = `<div class="card"><div class="row">${head}<label style="flex:1;min-width:180px">備註<input id="note" placeholder="選填"></label>
     <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="only" checked>只顯示有庫存的品項</label></div>
     <p class="hint">${tips[op]}</p></div><div id="list"></div>
     <div class="bar"><button class="btn" id="clr">全部歸 0</button><button class="btn pri" id="go">送出${op === '破損過期' ? '登記' : op}</button></div>`;
-  const srcLoc = () => op !== '破損過期' ? 'A' : ($('#src').value === 'R' ? $('#sRoom').value : $('#src').value);
+  const srcLoc = () => op === '銷售' ? $('#src').value : op !== '破損過期' ? 'A' : ($('#src').value === 'R' ? $('#sRoom').value : $('#src').value);
   let lotsBy = {};
   async function load(){
     const src = srcLoc();
@@ -688,6 +692,7 @@ function pOut(op, H){
     });
   }
   if (op === '破損過期') { $('#src').onchange = () => { $('#sRoomL').style.display = $('#src').value === 'R' ? '' : 'none'; reload(); }; $('#sRoom').onchange = reload; }
+  if (op === '銷售') { $('#src').onchange = reload; $('#to').onchange = () => { $('#tRoomL').style.display = $('#to').value === 'R' ? '' : 'none'; }; }
   $('#clr').onclick = () => $$('#list .q').forEach(x => x.value = 0);
   $('#go').onclick = () => run(async () => {
     const lines = [], used = {}, show = [];
@@ -706,6 +711,7 @@ function pOut(op, H){
     if (op === '轉出') { req.unit = $('#unit').value; if (!req.unit) throw new Error('請選擇轉出單位'); info += '　轉出到：<b>' + esc(req.unit) + '</b>'; }
     if (op === '出庫') { req.dest = $('#dest').value === 'B' ? 'B' : $('#dRoom').value; if (!req.dest) throw new Error('請選擇房號'); info += '　出庫到：<b>' + esc(locName(req.dest)) + '</b>'; }
     if (op === '破損過期') { req.kind = $('#kind').value; info += '　類型：<b>' + req.kind + '</b>（移至 A 倉待申報）'; if (req.kind === '破損' && $('#src').value === 'R') info += '<br>同時從 <b>' + esc(locName('B')) + '</b> 補相同品項、相同數量進房（先進先出）'; }
+    if (op === '銷售') { req.from = $('#src').value; req.to = $('#to').value === 'R' ? $('#tRoom').value : '櫃台'; if (!req.to) throw new Error('請選擇房號'); info += '　賣到：<b>' + esc(req.to === '櫃台' ? '櫃台' : locName(req.to)) + '</b>'; }
     if (op === '即期販售') info += '　用途：<b>館內販售</b>';
     let shortHtml = '';
     if (op === '破損過期' && req.kind === '破損' && $('#src').value === 'R') {
@@ -1414,9 +1420,9 @@ function pStaff(){
   const q = () => run(async () => {
     const L = await call('apiStaffStats', {from: $('#f').value, to: $('#t').value});
     const g = (x, k, f) => (x.t[k] || {})[f] || 0;
-    const H = ['人員', '有登記的天數', '單數', '補入房間次', '補入房數量', '即期更換間次', '即期更換數量', '破損／過期筆數', '出入庫筆數', '盤點調整筆數', '撤回筆數'];
+    const H = ['人員', '有登記的天數', '單數', '補入房間次', '補入房數量', '即期更換間次', '即期更換數量', '破損／過期筆數', '出入庫筆數', '銷售筆數', '銷售數量', '盤點調整筆數', '撤回筆數'];
     const X = L.map(x => [x.user, x.days, x.docs, g(x, '補入房', 'rooms'), g(x, '補入房', 'qty'), g(x, '即期更換', 'rooms'), g(x, '即期更換', 'qty'),
-      g(x, '破損', 'docs') + g(x, '過期', 'docs'), ['進貨', '轉入', '轉出', '出庫'].reduce((a, k) => a + g(x, k, 'docs'), 0), g(x, '盤點調整', 'docs'), g(x, '撤回', 'docs')]);
+      g(x, '破損', 'docs') + g(x, '過期', 'docs'), ['進貨', '轉入', '轉出', '出庫'].reduce((a, k) => a + g(x, k, 'docs'), 0), g(x, '銷售', 'docs'), g(x, '銷售', 'qty'), g(x, '盤點調整', 'docs'), g(x, '撤回', 'docs')]);
     const tag = $('#f').value === $('#t').value ? $('#f').value : $('#f').value + '至' + $('#t').value;
     $('#out').innerHTML = `<div class="card">${X.length ? `<div class="tw"><table class="t pt"><thead><tr>${H.map((h, i) => `<th class="${i ? 'n' : ''}">${h}</th>`).join('')}</tr></thead><tbody>${X.map(r => '<tr>' + r.map((v, i) => `<td class="${i ? 'n' : 'st'}">${esc(v)}</td>`).join('') + '</tr>').join('')}</tbody></table></div>
       <div class="row noprint" style="margin-top:8px"><button class="btn" id="ex">匯出</button></div>` : '<p class="muted">這段期間沒有登記</p>'}</div>`;
@@ -1477,11 +1483,11 @@ function pTrend(){
 function pReorder(){
   P().innerHTML = `<div class="card"><div class="row"><label>用量計算期間<select id="dy"><option value="30" selected>近 30 天</option><option value="60">近 60 天</option><option value="90">近 90 天</option></select></label>
     <label>希望備貨天數<input type="number" id="cv" value="30" min="1" step="1" inputmode="numeric" style="width:90px"></label><button class="btn pri" id="q">計算</button></div>
-    <p class="hint">用量 = 補入房 + 即期換入 + 破損補入（送進房間的數量），已撤回的單不計。<br>可撐天數 = （${esc(locName('A'))}正常品 + ${esc(locName('B'))}）÷ 日均用量。<br>建議進貨量 = 日均用量 × 備貨天數 + 安全庫存 − 現有（${esc(locName('A'))}正常品 + ${esc(locName('B'))}），小於 0 就不用進。</p></div><div id="out"></div>`;
+    <p class="hint">用量 = 補入房 + 即期換入 + 破損補入 + 銷售，已撤回的單不計。<br>可撐天數 = （${esc(locName('A'))}正常品 + ${esc(locName('B'))}）÷ 日均用量。<br>建議進貨量 = 日均用量 × 備貨天數 + 安全庫存 − 現有（${esc(locName('A'))}正常品 + ${esc(locName('B'))}），小於 0 就不用進。</p></div><div id="out"></div>`;
   const q = () => run(async () => {
     const r = await call('apiReorder', {days: +$('#dy').value});
     const cover = Math.max(1, Math.floor(+$('#cv').value || 30));
-    const L = r.items.map(x => { const use = x.rf + x.sw + x.dm, avg = use / r.days, have = x.a + x.b;
+    const L = r.items.map(x => { const use = x.rf + x.sw + x.dm + (x.sa || 0), avg = use / r.days, have = x.a + x.b;
       return {x, use, avg, have, left: avg > 0 ? have / avg : Infinity, sug: Math.max(0, Math.ceil(avg * cover + x.safe - have))}; })
       .sort((a, b) => a.left - b.left);
     const H = ['品項', '期間用量', '日均', locName('A') + '正常', locName('B'), '可撐天數', '安全庫存', '建議進貨'];
@@ -1498,7 +1504,7 @@ function pReorder(){
 
 /* ================= 異動明細 ================= */
 function pLog(){
-  const types = ['進貨', '轉入', '轉出', '出庫', '補入房', '房內消耗', '即期更換-換出', '即期更換-換入', '即期販售', '破損', '破損補入', '過期', '自動過期', '申報扣除', '期初匯入', '盤點增加', '盤點減少', '資料修正增加', '資料修正減少', '撤回'];
+  const types = ['進貨', '轉入', '轉出', '出庫', '補入房', '房內消耗', '即期更換-換出', '即期更換-換入', '即期販售', '銷售', '破損', '破損補入', '過期', '自動過期', '申報扣除', '期初匯入', '盤點增加', '盤點減少', '資料修正增加', '資料修正減少', '撤回'];
   const t0 = new Date(Date.UTC(...S.today.split('-').map((x, i) => i === 1 ? x - 1 : +x)) - 6 * 864e5).toISOString().slice(0, 10);
   P().innerHTML = `<div class="card"><div class="row"><label>起日<input type="date" id="f" value="${t0}"></label><label>迄日<input type="date" id="t" value="${S.today}"></label>
     <label>類別<select id="ty"><option value="">全部</option>${types.map(t => `<option>${t}</option>`).join('')}</select></label>
