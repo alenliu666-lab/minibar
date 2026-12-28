@@ -199,6 +199,13 @@ body.nologin nav#nav{display:none}
   .cards tr.dis{display:none}
 }
 @media(max-width:600px){.t .ie{display:none}.cards .ie{display:block}.t select{max-width:100%;font-size:14px}.t td,.t th{padding:7px 6px}input[type=number]{width:56px}h2{font-size:18px}}
+.ub{display:flex;flex-direction:column;gap:6px}
+.rms{background:var(--seg);border-radius:12px;padding:8px 10px;margin:2px 0 10px}
+.rmf{width:100%;margin-bottom:6px}
+.rml{max-height:320px;overflow-y:auto}
+.rmr{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rmr:last-child{border-bottom:0}
+.rmr b{flex:none;min-width:44px}.rmr span{flex:1;color:var(--mute)}.rmr .btn{flex:none}
 /* 手機上的報表：不要把品名擠成一個字一行，改成左右滑動、第一欄固定 */
 @media(max-width:820px){
   table.t:not(.cards) td,table.t:not(.cards) th{white-space:nowrap}
@@ -244,7 +251,7 @@ function getToken(){ try { return localStorage.getItem(TOKEN_KEY) || S.token || 
 function setToken(t){ S.token = t || ''; S.prefs = null; try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
 // ↓↓↓ 把這裡換成你的 Cloudflare Worker 網址（例如 https://minibar-api.你的帳號.workers.dev）
 const API_URL = 'https://minibar-api.alenliu666.workers.dev';
-const APP_VER = '2026.12.29-CF13';
+const APP_VER = '2026.12.29-CF14';
 const TIMES = [];
 async function rawCall(fn, ...args){
   if (API_URL.indexOf('請貼上') >= 0) throw new Error('index.html 裡的 API_URL 還沒設定，請貼上 Cloudflare Worker 的網址');
@@ -337,7 +344,7 @@ async function loadRecent(more){
   S.recentBefore = R.before;
   const where = d => { const f = d.from.map(locName2).join('、') + (d.nFrom > 6 ? '…' : ''), t = d.to.map(locName2).join('、') + (d.nTo > 6 ? '…' : ''); return same(d) ? f : f + ' → ' + t; };
   const same = d => d.types.length === 1 && d.types[0] === '盤點無差異';
-  const act = d => same(d) ? '' : d.undone ? '<span class="tag gr">已撤回</span>' : d.canUndo ? `<button class="btn sm" data-undo="${esc(d.doc)}">撤回</button>` : '<span class="tag gr" title="只有登記人本人或管理員能撤回">管理員可撤回</span>';
+  const act = d => same(d) ? '' : d.undone ? '<span class="tag gr">已撤回</span>' : d.canUndo ? (/^BR/.test(d.doc) && d.nTo > 1 ? `<div class="ub"><button class="btn sm" data-rooms="${esc(d.doc)}">單間撤回</button><button class="btn sm" data-undo="${esc(d.doc)}">整張撤回</button></div>` : `<button class="btn sm" data-undo="${esc(d.doc)}">撤回</button>`) : '<span class="tag gr" title="只有登記人本人或管理員能撤回">管理員可撤回</span>';
   const html = R.rows.map(d => `<div class="rc${d.undone ? ' ud' : ''}"><div class="rm"><div><b>${esc(d.types.join('、'))}</b>　<span class="muted">${esc(d.time.slice(R.admin ? 0 : 5, 16))}・${esc(d.user)}</span></div>
       <div class="muted" style="font-size:13px">${esc(where(d))}　<span style="font-size:12px">${esc(d.doc)}</span></div>
       <div style="font-size:13px">${d.items.slice(0, 6).map(x => esc(x[0]) + (same(d) ? '' : ' ×' + x[1])).join('、')}${d.items.length > 6 ? '…等 ' + d.items.length + ' 項' : ''}</div></div>
@@ -347,9 +354,27 @@ async function loadRecent(more){
   else $('#recent').innerHTML = `<div class="card" id="rbox"><div class="rh"><b>${(R.days ? '最近 ' + R.days + ' 天的登記' : '所有登記') + (R.admin ? '（管理員可撤回任何人的單）' : '')}</b><span class="hint" style="margin:0">${R.admin ? '輸入錯誤可按「撤回」' : '自己登記的單輸入錯誤可按「撤回」'}</span></div><div id="rlist">` +
     (html || `<p class="hint">${R.days ? '最近 ' + R.days + ' 天沒有登記' : '還沒有登記'}</p>`) + '</div>' + moreBtn + '</div>';
   if ($('#rmore')) $('#rmore').onclick = () => run(() => loadRecent(true));
+  if (S.openDoc) { const b = $(`[data-rooms="${S.openDoc}"]`); S.openDoc = ''; if (b) { await openRooms(b); b.closest('.rc').scrollIntoView({block: 'start'}); } }
+}
+/** 批量補入房：展開這張單的每一間，各自撤回 */
+async function openRooms(b){
+  const rc = b.closest('.rc'), old = rc.nextElementSibling;
+  if (old && old.classList.contains('rms')) { old.remove(); return; }
+  const doc = b.dataset.rooms, L = await call('apiDocRooms', doc);
+  rc.insertAdjacentHTML('afterend', `<div class="rms">${L.length > 8 ? '<input class="rmf" placeholder="找房號" inputmode="numeric">' : ''}<div class="rml">${L.map(x => `<div class="rmr" data-r="${esc(x[0])}"><b>${esc(x[0])}</b><span>${x[1].map(i => esc(i[0]) + ' ×' + i[1]).join('、')}</span><button class="btn sm" data-uroom="${esc(x[0])}" data-doc="${esc(doc)}">撤回</button></div>`).join('')}</div></div>`);
+  const f = $('.rmf', rc.nextElementSibling);
+  if (f) f.oninput = () => $$('.rmr', rc.nextElementSibling).forEach(x => x.style.display = x.dataset.r.indexOf(f.value.trim()) >= 0 ? '' : 'none');
+}
+async function undoRoom(doc, room, what){
+  if (!await modal('只撤回 ' + room + ' 房？', `<p>${esc(what)}</p><p>${esc(room)} 房補的會退回 ${esc(locName('B'))}，房內被扣掉的舊品也會補回。<b>同一張單的其他房間不受影響。</b></p>`, [{t:'取消', v:false}, {t:'撤回 ' + room, cls:'red', v:true}])) return;
+  await call('apiSubmit', {op: '撤回', doc, room});
+  toast('已撤回 ' + room + ' 房，其他房間不變');
+  S.openDoc = doc; go(S.page, S.arg);
 }
 const locName2 = l => (l === 'A' || l === 'B' || /^\d/.test(l)) ? locName(l) : l;
-document.addEventListener('click', e => { const b = e.target.closest('[data-undo]'); if (b) { e.preventDefault(); run(() => undoDoc(b.dataset.undo)); } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-undo]'); if (b) { e.preventDefault(); return run(() => undoDoc(b.dataset.undo)); }
+  const m = e.target.closest('[data-rooms]'); if (m) return run(() => openRooms(m));
+  const u = e.target.closest('[data-uroom]'); if (u) run(() => undoRoom(u.dataset.doc, u.dataset.uroom, u.previousElementSibling.textContent)); });
 function modal(title, body, btns){
   return new Promise(res => {
     const m = $('#modal');
@@ -462,7 +487,7 @@ const PAGES = {
   io:     {g:'作業登記', t:'出入庫登記', p:['進貨', '轉入', '轉出', '出庫'], fn:pIO},
   refill: {g:'作業登記', t:'補入房', p:'補入房', fn:a => modeSeg('refill', a)},
   swap:   {g:'作業登記', t:'即期更換', p:'即期更換', fn:a => modeSeg('swap', a)},
-  sell:   {g:'作業登記', t:'銷售', fn:() => pOut('銷售')},
+  sell:   {g:'作業登記', t:'銷售', fn:a => pOut('銷售', null, a)},
   sale:   {g:'作業登記', t:'即期販售', p:'即期販售', fn:() => pOut('即期販售')},
   dmg:    {g:'作業登記', t:'破損 / 過期', p:'破損過期', fn:() => pOut('破損過期')},
   adj:    {g:'作業登記', t:'盤點調整', p:'盤點調整', fn:pAdjust},
@@ -472,6 +497,7 @@ const PAGES = {
   matrix: {g:'查詢與報表', t:'房間效期（總表／查詢）', fn:pMatrix},
   stock:  {g:'查詢與報表', t:'各倉即時庫存', p:'報表', fn:pStock},
   daily:  {g:'查詢與報表', t:'每日補入房統整', p:'報表', fn:pDaily},
+  post:   {g:'查詢與報表', t:'入帳核對', p:'報表', fn:pPost},
   log:    {g:'查詢與報表', t:'異動明細', p:'報表', fn:pLog},
   month:  {g:'查詢與報表', t:'月結報表', p:'報表', fn:pMonth},
   trend:  {g:'查詢與報表', t:'消耗排行與趨勢', p:'報表', fn:pTrend},
@@ -529,7 +555,7 @@ const paintDate = () => { const d = new Date(Date.now() + 288e5); $('#hdate').te
 paintDate();
 /* 頁面開過夜：換日後自動更新日期。正在填資料的頁面只提醒，不會把填到一半的清掉 */
 const tpeDay = () => new Date(Date.now() + 288e5).toISOString().slice(0, 10);
-const FORM_PAGES = ['io', 'refill', 'swap', 'sell', 'sale', 'dmg', 'adj', 'decl', 'admin', 'me'];
+const FORM_PAGES = ['io', 'refill', 'swap', 'sell', 'sale', 'dmg', 'adj', 'decl', 'admin', 'me', 'post'];
 async function checkDay(){
   if (!S.user || busy || S.dayBusy || tpeDay() === S.lastDay) return;
   S.dayBusy = true;
@@ -605,6 +631,7 @@ async function pHome(first){
   // 庫存
   const sMax = Math.max(1, ...d.stock.map(x => x.a + x.b));
   const qa = [['io', '', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"></path></svg>', '出入庫'], ['refill', '', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>', '補入房'], ['sell', '', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"></path></svg>', '銷售'], ['swap', 'BULK', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"></path></svg>', '即期更換'], ['matrix', '', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M10 4v16"></path></svg>', '房間效期']].filter(x => can(PAGES[x[0]].p));
+  const rf = qa.findIndex(x => x[0] === 'refill'); if (rf >= 0) { const x = qa.splice(rf, 1)[0]; qa.splice(qa.length >> 1, 0, x); } // 補入房放正中間
   const ub = d.usage && d.usage.pct >= 70 ? `<div class="card" style="border:1.5px solid var(--red);background:var(--redbg);color:var(--red)" data-go="admin" data-arg="settings"><b>資料庫用量提醒：今天已用 ${d.usage.pct}%</b><div style="font-size:13px;margin-top:4px">讀取 ${d.usage.r.toLocaleString()} / ${d.usage.quota.r.toLocaleString()} 列・寫入 ${d.usage.w.toLocaleString()} / ${d.usage.quota.w.toLocaleString()} 列・請求 ${d.usage.n.toLocaleString()} 次。超過 100% 系統會暫停到早上 8 點（只有管理員看得到這則提醒）。</div></div>` : '';
   const hc = (d.health || []).length ? `<div class="card" style="border:1.5px solid var(--red);background:var(--redbg);color:var(--red)"><b>通知和備份需要處理</b><ul style="margin:6px 0 0;padding-left:20px;font-size:13px">${d.health.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div style="font-size:12px;margin-top:4px">只有管理員看得到這則提醒。</div></div>` : '';
   P().innerHTML = ub + hc + `
@@ -711,14 +738,14 @@ function pInbound(op, H){
 }
 
 /* ================= 轉出 / 出庫 / 即期販售 / 破損過期 ================= */
-function pOut(op, H){
+function pOut(op, H, room){
   H = H || P();
   const units = S.settings.units;
   let head = '';
   if (op === '轉出') head = `<label>轉出單位<select id="unit"><option value="">— 選擇 —</option>${units.map(u => `<option>${esc(u)}</option>`).join('')}</select></label>`;
   if (op === '出庫') head = `<label>出庫到<select id="dest"><option value="B">B倉（中繼站）</option><option value="R">房間</option></select></label><label id="dRoomL" style="display:none">房號${roomSel('dRoom')}</label><button class="btn" id="fillB" type="button">B倉補足到標準量</button>`;
-  if (op === '銷售') head = `<label>從哪個倉庫拿<select id="src"><option value="A">A倉</option><option value="B">B倉</option></select></label>
-    <label>賣到<select id="to"><option value="櫃台">櫃台</option><option value="R">房號</option></select></label><label id="tRoomL" style="display:none">房號${roomSel('tRoom')}</label>`;
+  if (op === '銷售') head = `<label>從哪個倉庫拿<select id="src"><option value="A">A倉</option><option value="B" ${room ? 'selected' : ''}>B倉</option></select></label>
+    <label>賣到<select id="to"><option value="櫃台">櫃台</option><option value="R" ${room ? 'selected' : ''}>房號</option></select></label><label id="tRoomL" style="${room ? '' : 'display:none'}">房號${roomSel('tRoom', room)}</label>`;
   if (op === '退回') head = `<label>從哪裡退回<select id="src"><option value="B">B倉</option><option value="R">房間</option></select></label><label id="sRoomL" style="display:none">房號${roomSel('sRoom')}</label>`;
   if (op === '破損過期') head = `<label>類型<select id="kind"><option>破損</option><option>過期</option></select></label>
     <label>發生位置<select id="src"><option value="A">A倉</option><option value="B">B倉</option><option value="R">房間</option></select></label><label id="sRoomL" style="display:none">房號${roomSel('sRoom')}</label>`;
@@ -727,14 +754,14 @@ function pOut(op, H){
     '出庫': '從 A 倉出庫到 B 倉或直接到房間（房間第一次鋪貨用；補客人用掉的請用「補入房」，才會算消耗）。批次預設先進先出（最早到期），可自行更換。過期品不能出庫，請到「破損 / 過期」登記。',
     '即期販售': '從 A 倉即期品做館內販售。',
     '退回': `B 倉多拿的，或房間撤下來還能用的，退回 A 倉。不算客人消耗。房間退回的剩不到 ${S.settings.near} 天會列為即期品，已過期的列為過期待申報。`,
-    '銷售': '賣出正常品，數量直接從所選倉庫扣掉。選房號只是記錄賣給哪一間，不會增加該房的 Minibar 庫存。即期品請用「即期販售」。',
+    '銷售': '客人在固定配置以外多要的，或櫃台賣出的正常品。數量直接從所選倉庫扣掉；選房號只是記錄賣給哪一間，<b>房內原有的數量和效期都不會動</b>。即期品請用「即期販售」。',
     '破損過期': '登記後該數量會移到 A 倉暫存，狀態為「破損待申報 / 過期待申報」，到「破損過期申報」頁標記已申報後才會扣除。<br><b>房間破損</b>會同時從 B 倉（先進先出）補相同品項、相同數量進房，不算客人消耗，不用再另外補入房。'
   };
   const st = {'轉出': ['正常', '即期'], '出庫': ['正常'], '銷售': ['正常'], '即期販售': ['即期'], '退回': ['正常'], '破損過期': ['正常', '即期']}[op];
   H.innerHTML = `<div class="card"><div class="row">${head}<label style="flex:1;min-width:180px">備註<input id="note" placeholder="選填"></label>
     <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="only" checked>只顯示有庫存的品項</label></div>
     <p class="hint">${tips[op]}</p></div><div id="list"></div>
-    <div class="bar"><button class="btn" id="clr">全部歸 0</button><button class="btn pri" id="go">送出${op === '破損過期' ? '登記' : op}</button></div>`;
+    <div class="bar">${op === '銷售' && room && can('補入房') ? '<button class="btn" id="toRf">回補入房</button>' : ''}<button class="btn" id="clr">全部歸 0</button><button class="btn pri" id="go">送出${op === '破損過期' ? '登記' : op}</button></div>`;
   const srcLoc = () => op === '銷售' ? $('#src').value : op !== '破損過期' && op !== '退回' ? 'A' : ($('#src').value === 'R' ? $('#sRoom').value : $('#src').value);
   const block = ['出庫', '銷售', '即期販售'].indexOf(op) >= 0; // 這些作業不能用過期品
   let lotsBy = {};
@@ -796,7 +823,7 @@ function pOut(op, H){
     });
   }
   if (op === '破損過期' || op === '退回') { $('#src').onchange = () => { $('#sRoomL').style.display = $('#src').value === 'R' ? '' : 'none'; reload(); }; $('#sRoom').onchange = reload; }
-  if (op === '銷售') { $('#src').onchange = reload; $('#to').onchange = () => { $('#tRoomL').style.display = $('#to').value === 'R' ? '' : 'none'; }; }
+  if (op === '銷售') { if ($('#toRf')) $('#toRf').onclick = () => go('refill', $('#tRoom').value); $('#src').onchange = reload; $('#to').onchange = () => { $('#tRoomL').style.display = $('#to').value === 'R' ? '' : 'none'; }; }
   $('#clr').onclick = () => $$('#list .q').forEach(x => x.value = 0);
   $('#go').onclick = () => run(async () => {
     const lines = [], used = {}, show = [], usedLots = [];
@@ -1138,7 +1165,8 @@ function refillSingle(room, H){
     <button class="ibtn" id="prev" aria-label="上一間"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
     <button class="ibtn" id="next" aria-label="下一間"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button></div>
     <div class="row" style="margin-top:10px"><label style="flex:1;min-width:160px">備註<input id="note" placeholder="選填"></label></div>
-    <p class="hint">由 B 倉補入房內。批次預設先進先出（最早到期），可自行更換。補入數量即代表客人消耗的數量，系統會同時扣掉房內舊品。</p></div>
+    <p class="hint">由 B 倉補入房內。批次預設先進先出（最早到期），可自行更換。補入數量即代表客人消耗的數量，系統會同時扣掉房內舊品。</p>
+      <button class="btn" id="toSell" type="button" style="margin-top:8px;width:100%">客人另外多要？登記銷售</button></div>
     <div id="list">${offRoom(room) || '<div class="card muted">請先選擇房號</div>'}</div>
     <div class="bar"><button class="btn" id="all1">全部帶入 1</button><button class="btn" id="clr">全部歸 0</button><button class="btn pri" id="go">送出補入房</button></div>`;
   let ctx = null;
@@ -1162,6 +1190,7 @@ function refillSingle(room, H){
     if (k < 0) k = 0; if (k >= opts.length) k = opts.length - 1; s.value = opts[k].value; run(load); };
   $('#room').onchange = () => run(load);
   $('#next').onclick = () => step(1); $('#prev').onclick = () => step(-1);
+  $('#toSell').onclick = () => { if ($$('#list .q').some(x => +x.value > 0)) return toast('補入數量還沒送出，請先送出或全部歸 0'); if (!$('#room').value) return toast('請先選擇房號'); go('sell', $('#room').value); };
   $('#all1').onclick = () => { const n = $$('#list .q').length; $$('#list .q').forEach(x => x.value = 1); if (ctx) toast(`已帶入 1：${n} 項（B倉無庫存的品項略過）`); };
   $('#clr').onclick = () => $$('#list .q').forEach(x => x.value = 0);
   $('#go').onclick = () => run(async () => {
@@ -1665,6 +1694,98 @@ function pReorder(){
     $('#ex').onclick = () => run(() => exportT('進貨建議_' + S.today, H, X));
   });
   $('#q').onclick = q; $('#dy').onchange = q; q();
+}
+
+/* ================= 入帳核對 ================= */
+/* 報表 PDF 只在這台裝置上讀：客人姓名、帳號不會傳到系統，也不會存 */
+const POST_DEF = {'39-39105': 'P10', '39-39106': 'P06', '39-39107': 'P07', '39-39108': 'P08', '39-39109': 'P09', '39-39112': 'P13', '39-39113': 'P15', '39-39114': 'P14', '39-39115': 'P17', '39-39116': 'P16', '39-39117': '-'};
+function loadPdf(){
+  if (window.pdfjsLib) return Promise.resolve();
+  return new Promise((res, rej) => { const x = document.createElement('script'); x.src = 'lib/pdf.min.js';
+    x.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js'; res(); }; x.onerror = () => { x.remove(); rej(new Error('讀取 PDF 的元件載入失敗，請檢查網路後再試')); }; document.head.appendChild(x); });
+}
+/** 把「Journal by Transaction Code per Day」讀成一筆一筆：日期、時間、房號、代碼、金額 */
+async function readJournal(file){
+  await loadPdf();
+  let pdf; try { pdf = await pdfjsLib.getDocument({data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false}).promise; } catch (e) { throw new Error(/password/i.test(e && e.name) ? '這份 PDF 有密碼，請先另存一份沒有密碼的' : '打不開這個檔案，請確認選的是報表的 PDF'); }
+  const rows = [], names = {}, tot = {n: 0, amt: 0, grand: null};
+  const num = v => +String(v).replace(/[,\s]|[A-Z]{3}$/g, ''), isNum = v => /^-?[\d,]+(\.\d+)?( [A-Z]{3})?$/.test(v);
+  let cur = null;
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const T = (await (await pdf.getPage(p)).getTextContent()).items.filter(i => i.str.trim()).map(i => ({x: i.transform[4], y: i.transform[5], r: i.transform[4] + i.width, s: i.str.trim()}));
+    const h = k => T.find(i => i.s === k), hd = {date: h('Date'), room: h('Room #'), name: h('Name'), desc: h('Description'), login: h('User Login'), deb: h('Gross Debit'), cash: h('Cashier #')};
+    if (!hd.date || !hd.room || !hd.name || !hd.desc || !hd.deb) { if (p === 1) throw new Error('看不懂這份檔案。請用「3110 Journal by Transaction Code per Day」報表，直接從系統存成 PDF（不要用拍照或掃描）'); }
+    const L = [], bot = hd.date ? hd.date.y - 25 : 1e9; // 表頭有好幾行，往下才是內容
+    T.filter(i => i.y < bot).sort((a, b) => b.y - a.y || a.x - b.x).forEach(i => { const l = L[L.length - 1]; if (l && Math.abs(l.y - i.y) < 3) l.t.push(i); else L.push({y: i.y, t: [i]}); });
+    L.forEach(l => {
+      l.t.sort((a, b) => a.x - b.x);
+      const f = l.t[0], d = /^(\d{2})\/(\d{2})\/(\d{4})(?: +(\d{2}:\d{2}))?$/.exec(f.s), all = l.t.map(i => i.s).join(' ');
+      if (d) {
+        const code = l.t.find(i => /^\d{2}-\d{3,6}$/.test(i.s)), room = l.t.find(i => i.x > hd.room.x - 4 && i.x < hd.name.x - 6 && /^\d{3,4}$/.test(i.s));
+        const amt = l.t.find(i => i.x > hd.login.r + 5 && i.x < hd.deb.r && isNum(i.s)), ds = code && l.t.find(i => i.x > code.r && i.x < hd.cash.x - 10 && !isNum(i.s));
+        cur = {d: d[3] + '-' + d[2] + '-' + d[1], t: d[4] || (l.t.find(i => /^\d{2}:\d{2}$/.test(i.s)) || {s: ''}).s, room: room ? room.s.replace(/^0+/, '') : '', code: code ? code.s : '', amt: amt ? num(amt.s) : NaN, lost: /LostPosting/i.test(all), why: ''};
+        if (code && ds && !names[code.s]) names[code.s] = ds.s.replace(/^Minibar\s*-\s*/i, '');
+        rows.push(cur); return;
+      }
+      if (/^No\. of Transactions/.test(f.s)) { cur = null; const n = l.t.filter(i => isNum(i.s)); if (n.length) tot.n += num(n[0].s); return; }
+      if (/^Grand Total/.test(f.s)) { cur = null; const n = l.t.find(i => i.x > f.r && isNum(i.s)); if (n) tot.grand = num(n.s); return; }
+      if (/^Transaction Code/.test(all) || /Transaction Code:$/.test(all)) { cur = null; return; }
+      if (cur && cur.lost) l.t.forEach(i => { if (i.x < hd.desc.x - 6 || i.x > hd.cash.x - 40) return; const m = /Room # ?(\d{3,4})/.exec(i.s); if (m && !cur.room) cur.room = m[1].replace(/^0+/, ''); const w = /Lost Reason: ?(.+)/.exec(i.s); if (w) cur.why = w[1]; });
+    });
+  }
+  if (!rows.length) throw new Error('這份報表裡沒有任何入帳紀錄');
+  const bad = rows.filter(x => !x.code || isNaN(x.amt)).length, sum = Math.round(rows.reduce((a, x) => a + (x.amt || 0), 0) * 100) / 100;
+  return {rows, names, sum, ok: !bad && (!tot.n || tot.n === rows.length) && (tot.grand === null || Math.abs(tot.grand - sum) < 0.01), grand: tot.grand, n: tot.n,
+    from: rows.reduce((m, x) => x.d < m ? x.d : m, rows[0].d), to: rows.reduce((m, x) => x.d > m ? x.d : m, rows[0].d)};
+}
+/** 核對：同一段期間，每間房每個品項「系統補了幾個」對「帳上淨額等於幾個」 */
+function matchPost(J, P, map){
+  const price = {}, cnt = {}, G = {}, hasCode = {};
+  J.rows.forEach(x => { if (x.amt > 0) { const c = cnt[x.code] = cnt[x.code] || {}; c[x.amt] = (c[x.amt] || 0) + 1; } });
+  Object.keys(cnt).forEach(k => price[k] = +Object.keys(cnt[k]).sort((a, b) => cnt[k][b] - cnt[k][a] || b - a)[0]); // 單價：出現最多次的金額
+  Object.keys(map).forEach(k => { if (map[k] !== '-') hasCode[map[k]] = 1; });
+  const g = (room, id) => G[room + '|' + id] = G[room + '|' + id] || {room, id, need: 0, when: [], net: 0, lost: 0, n: 0, why: '', price: 0, near: []};
+  P.forEach(x => { const e = g(x[3], x[4]); if (x[0] >= J.from && x[0] <= J.to) { e.need += x[5]; e.when.push(x[0].slice(5) + ' ' + x[1] + (x[2] === '銷售' ? '（銷售）' : '')); } else e.near.push(x[0].slice(5)); });
+  J.rows.forEach(x => { const id = map[x.code]; if (!id || id === '-' || !x.room) return; const e = g(x.room, id); e.n++; e.price = price[x.code] || e.price; if (x.lost) e.lost += x.amt; else e.net += x.amt; if (x.why) e.why = x.why; });
+  const out = {miss: [], rev: [], less: [], ok: [], extra: [], nocode: []};
+  Object.values(G).forEach(e => {
+    const got = e.price ? e.net / e.price : 0; e.got = Math.round(got * 100) / 100;
+    if (!e.need) { if (e.net > 0.5) { e.note = e.near.length ? '系統記在 ' + [...new Set(e.near)].join('、') : '系統沒有這筆補入房或銷售'; out.extra.push(e); } return; }
+    if (e.n && got >= e.need - 0.01) { e.note = got > e.need + 0.01 ? '帳上 ' + e.got + ' 個，比系統多' : ''; out.ok.push(e); if (got > e.need + 0.01) out.extra.push(e); return; }
+    if (e.net > 0.5) { e.note = '應入 ' + e.need + ' 個，帳上只有 ' + e.net + ' 元（約 ' + e.got + ' 個）'; out.less.push(e); return; }
+    if (e.lost > 0.5) { e.note = '還掛在暫存帳（Lost Posting），沒有進客人帳' + (e.why ? '：' + whyTxt(e.why) : ''); out.miss.push(e); return; }
+    if (e.n) { e.note = '入過又沖掉' + (e.why ? '：' + whyTxt(e.why) : ''); out.rev.push(e); return; }
+    if (!hasCode[e.id]) { out.nocode.push(e); return; }
+    e.note = '報表上找不到'; out.miss.push(e);
+  });
+  const by = (a, b) => (+a.room - +b.room) || (a.id < b.id ? -1 : 1); Object.values(out).forEach(L => L.sort(by));
+  return out;
+}
+const whyTxt = w => /closed account/i.test(w) ? '入帳時客人帳已關閉' : w;
+function pPost(){
+  P().innerHTML = `<div class="card"><p class="hint" style="margin-top:0">上傳「3110 Journal by Transaction Code per Day」的 PDF，和系統的補入房、銷售（有選房號的）逐房逐品項核對。<br><b>檔案只在這台裝置上讀，客人姓名不會傳到系統，也不會存。</b></p>
+    <label class="btn pri" style="display:block;text-align:center">選擇報表 PDF<input type="file" id="pf" accept="application/pdf,.pdf" style="display:none"></label></div><div id="out"></div>`;
+  let J = null, P0 = null, map = null;
+  $('#pf').onchange = () => run(async () => {
+    const f = $('#pf').files[0]; if (!f) return;
+    loading(true); try { J = await readJournal(f); } finally { loading(false); $('#pf').value = ''; }
+    const r = await call('apiPostCheck', {from: J.from, to: J.to}); P0 = r.rows; map = Object.assign({}, POST_DEF, r.map); show();
+  });
+  function show(){
+    const M = matchPost(J, P0, map), codes = [...new Set(J.rows.map(x => x.code))].sort(), un = codes.filter(c => !map[c]);
+    const sec = (k, t, color, tip) => M[k].length ? `<div class="card"><div class="sec" style="margin-top:0;color:${color}">${t}（${M[k].length}）</div>${tip ? `<p class="hint">${tip}</p>` : ''}${sumTable(['房號', '品項', '系統', '登記時間', '說明'], M[k].map(e => [e.room, IT(e.id).zh, e.need || '—', e.when.join('、') || '—', e.note || '']))}</div>` : '';
+    $('#out').innerHTML = `<div class="card"><div class="sec" style="margin-top:0">${esc(J.from === J.to ? J.from : J.from + ' 到 ' + J.to)}</div>
+      ${J.ok ? `<p class="hint">報表 ${J.rows.length} 筆、合計 ${J.sum.toLocaleString()} 元，和報表總計相符。</p>` : `<p style="color:var(--red)"><b>讀到 ${J.rows.length} 筆、${J.sum.toLocaleString()} 元，和報表總計（${J.n} 筆、${J.grand === null ? '—' : J.grand.toLocaleString()} 元）不一樣，結果可能不完整。</b></p>`}
+      <div class="kpis">${[['miss', '漏入帳', 'var(--red)'], ['rev', '入過又沖掉', 'var(--yel)'], ['less', '金額不足', 'var(--yel)'], ['ok', '有入帳', 'var(--grn)']].map(x => `<div class="kpi"><div class="v" style="color:${x[2]}">${M[x[0]].length}</div><div class="l">${x[1]}</div></div>`).join('')}</div>
+      <div class="row noprint" style="margin-top:10px"><button class="btn" id="ex">匯出</button></div></div>` +
+      (un.length ? `<div class="card" style="border:1.5px solid var(--red)"><b>有 ${un.length} 個入帳代碼還沒對應品項</b><p class="hint">到最下面「代碼對應」選好，才會算進來：${un.map(c => esc(c + ' ' + (J.names[c] || ''))).join('、')}</p></div>` : '') +
+      sec('miss', '漏入帳', 'var(--red)', '系統有登記，這份報表的客人帳上沒有。也可能入在前後一天，建議一次匯出幾天的報表一起對。') + sec('rev', '入過又沖掉', 'var(--yel)', '有沒有改用別的方式收，報表看不出來，請和櫃台確認。') + sec('less', '金額不足', 'var(--yel)') +
+      sec('extra', '帳上有，系統沒有或比較少', 'var(--ink)', '可能忘了登記補入房，或登記在前後一天。') + sec('nocode', '還沒有入帳代碼的品項', 'var(--ink)', '這些品項從沒對應過代碼，所以不算漏。要收費的話，等報表出現它的代碼時在下面對應。') + sec('ok', '有入帳', 'var(--ink)') +
+      `<details class="card"><summary><b>代碼對應</b>　<span class="muted">報表的入帳代碼是哪個品項</span></summary><div style="margin-top:8px">${codes.map(c => `<label style="display:block;margin:8px 0">${esc(c)}　${esc(J.names[c] || '')}<select data-code="${esc(c)}" style="width:100%"><option value="">— 還沒對應 —</option><option value="-" ${map[c] === '-' ? 'selected' : ''}>不是迷你吧品項</option>${S.items.map(i => `<option value="${esc(i.id)}" ${map[c] === i.id ? 'selected' : ''}>${esc(i.zh)}</option>`).join('')}</select></label>`).join('')}<button class="btn pri" id="sv">儲存對應</button></div></details>`;
+    $('#ex').onclick = () => run(() => exportT('入帳核對_' + J.from + (J.to === J.from ? '' : '至' + J.to), ['結果', '房號', '品項', '系統數量', '登記時間', '帳上淨額', '說明'],
+      [['miss', '漏入帳'], ['rev', '入過又沖掉'], ['less', '金額不足'], ['extra', '帳上有系統沒有'], ['nocode', '沒有代碼'], ['ok', '有入帳']].flatMap(x => M[x[0]].map(e => [x[1], e.room, IT(e.id).zh, e.need, e.when.join('、'), e.net, e.note || '']))));
+    $('#sv').onclick = () => run(async () => { const m = Object.assign({}, map); $$('[data-code]').forEach(x => { if (x.value) m[x.dataset.code] = x.value; else delete m[x.dataset.code]; }); map = Object.assign({}, await call('apiSavePostMap', m)); toast('已儲存對應'); show(); });
+  }
 }
 
 /* ================= 異動明細 ================= */
