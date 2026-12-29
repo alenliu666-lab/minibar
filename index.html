@@ -199,6 +199,7 @@ body.nologin nav#nav{display:none}
   .cards tr.dis{display:none}
 }
 @media(max-width:600px){.t .ie{display:none}.cards .ie{display:block}.t select{max-width:100%;font-size:14px}.t td,.t th{padding:7px 6px}input[type=number]{width:56px}h2{font-size:18px}}
+ol.news{margin:0;padding-left:22px}ol.news li{margin-bottom:12px}ol.news li::marker{font-weight:700;color:var(--pri)}ol.news div{font-size:14px;color:var(--mute);margin-top:2px;line-height:1.55}
 .ub{display:flex;flex-direction:column;gap:6px}
 .rms{background:var(--seg);border-radius:12px;padding:8px 10px;margin:2px 0 10px}
 .rmf{width:100%;margin-bottom:6px}
@@ -251,7 +252,7 @@ function getToken(){ try { return localStorage.getItem(TOKEN_KEY) || S.token || 
 function setToken(t){ S.token = t || ''; S.prefs = null; try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
 // ↓↓↓ 把這裡換成你的 Cloudflare Worker 網址（例如 https://minibar-api.你的帳號.workers.dev）
 const API_URL = 'https://minibar-api.alenliu666.workers.dev';
-const APP_VER = '2026.12.29-CF14';
+const APP_VER = '2026.12.29-CF15';
 const TIMES = [];
 async function rawCall(fn, ...args){
   if (API_URL.indexOf('請貼上') >= 0) throw new Error('index.html 裡的 API_URL 還沒設定，請貼上 Cloudflare Worker 的網址');
@@ -566,6 +567,26 @@ async function checkDay(){
     if (FORM_PAGES.indexOf(S.page) < 0) go(S.page, S.arg); else toast('已經是 ' + S.today + ' 了，剩餘天數會在下次載入時更新');
   } catch (e) {} finally { S.dayBusy = false; }
 }
+/* ---------- 更新說明：每次更新改 NEWS 的 id，每個帳號在每台裝置會跳出一次 ----------
+   p：有這個權限的人才看得到（同選單）；沒有 p 就是大家都看得到 */
+const NEWS = {id: '2026-12-29', title: '系統更新了（12/29）', list: [
+  {p: '補入房', t: '客人另外多要的，登記「銷售」', d: '在「補入房」選好房號，按「客人另外多要？」。房內原本的數量和效期不會動。'},
+  {p: '補入房', t: '多間一起補，填錯可以只撤回一間', d: '在那張單按「單間撤回」，其他房間不變。'},
+  {p: '出庫', t: '出入庫多了「退回」', d: 'B倉多拿的、房間撤下來還能用的，退回 A倉。'},
+  {t: '過期品不能再補房、出庫或賣出', d: '請到「破損 / 過期」登記。', p: ['補入房', '出庫', '破損過期']},
+  {t: '網路斷掉不用怕登記兩次', d: '恢復後內容不要改，直接再按一次送出。'},
+  {p: '盤點調整', t: '盤點填到一半會幫你留著', d: '同一台裝置保留 24 小時。'},
+  {p: '報表', t: '新功能「入帳核對」', d: '上傳 Journal 報表 PDF，列出漏入帳的房間和品項。'}
+]};
+const newsKey = () => 'minibar_news_' + S.user.acc;
+async function showNews(){
+  await modal(NEWS.title, `<ol class="news">${NEWS.list.filter(x => can(x.p)).map(x => `<li><b>${esc(x.t)}</b><div>${esc(x.d)}</div></li>`).join('')}</ol><p class="hint">想再看一次：選單最下面「修改密碼 / 登出」。</p>`, [{t: '知道了', cls: 'pri', v: true}]);
+  S.news = newsKey() + NEWS.id; try { localStorage.setItem(newsKey(), NEWS.id); } catch (e) {}
+}
+async function firstNews(){
+  let seen = ''; try { seen = localStorage.getItem(newsKey()); } catch (e) {}
+  if (seen !== NEWS.id && S.news !== newsKey() + NEWS.id) await showNews();
+}
 /* 有新版時提醒重新整理（version.json 跟著網頁一起更新） */
 async function checkVer(){
   if (S.verAt && Date.now() - S.verAt < 10 * 60000) return; S.verAt = Date.now();
@@ -676,6 +697,8 @@ async function pHome(first){
   </div>`;
   daySum(S.sumDay || S.today);
   if (first === true && rooms.length) {
+    await S.gate; // 更新說明先看完，再提醒即期品
+    if (S.page !== 'home') return;
     const body = `<p>以下 <b>${rooms.length}</b> 間房有品項剩不到 ${d.near} 天，請安排更換：</p>` +
       sumTable(['房號', '品項', '效期', '剩餘天數'], d.nearRoom.map(l => [l.loc, IT(l.itemId).zh, l.exp, l.days < 0 ? '已過期' : l.days]));
     const v = await modal('⚠ 即期品待更換', body, [{t:'稍後', v:0}].concat(canSwap ? [{t:'批量更換', cls:'pri', v:1}] : []));
@@ -2056,9 +2079,9 @@ function pMe(){
     <label style="display:block;margin-top:8px">新密碼（至少 8 碼）<input type="password" id="np" style="width:100%" autocomplete="new-password"></label>
     <label style="display:block;margin-top:8px">再輸入一次新密碼<input type="password" id="np2" style="width:100%" autocomplete="new-password"></label>
     <div class="row" style="margin-top:12px"><button class="btn pri" id="cp">更新密碼</button></div></div>
-    <div class="card" style="max-width:420px"><div class="sec" style="margin-top:0">連線速度測試</div>
+    <div class="card" style="max-width:420px"><div class="sec" style="margin-top:0">版本和連線速度</div>
       <p class="hint">版本 ${APP_VER}・後端 ${esc(API_URL.replace(/^https?:\/\//, '').split('/')[0])}</p>
-      <button class="btn" id="spd">開始測試</button><div id="spdOut" style="margin-top:8px"></div></div>
+      <div class="row"><button class="btn" id="news">看更新說明</button><button class="btn" id="spd">開始測試</button></div><div id="spdOut" style="margin-top:8px"></div></div>
     <div class="card" style="max-width:420px"><div class="sec" style="margin-top:0">登出</div><p class="hint">共用的手機用完請登出。</p><button class="btn red" id="lo">登出</button></div>`;
   $('#cp').onclick = () => run(async () => {
     if ($('#np').value !== $('#np2').value) throw new Error('兩次輸入的新密碼不一樣');
@@ -2067,6 +2090,7 @@ function pMe(){
     $('#op').value = $('#np').value = $('#np2').value = '';
     toast('密碼已更新');
   });
+  $('#news').onclick = () => run(showNews);
   $('#spd').onclick = () => run(async () => {
     const rows = [];
     for (let i = 0; i < 3; i++) {
@@ -2258,9 +2282,9 @@ async function start(){
   document.body.classList.remove('nologin');
   S.lastDay = tpeDay();
   buildNav();
+  S.gate = checkPend().catch(() => {}).then(firstNews).catch(() => {}); // 提示一個一個跳，不會互相蓋掉
   go('home', true);
   checkVer();
-  checkPend().catch(() => {});
 }
 window.addEventListener('load', start);
 </script>
