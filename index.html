@@ -252,7 +252,7 @@ function getToken(){ try { return localStorage.getItem(TOKEN_KEY) || S.token || 
 function setToken(t){ S.token = t || ''; S.prefs = null; try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
 // ↓↓↓ 把這裡換成你的 Cloudflare Worker 網址（例如 https://minibar-api.你的帳號.workers.dev）
 const API_URL = 'https://minibar-api.alenliu666.workers.dev';
-const APP_VER = '2026.12.29-CF15';
+const APP_VER = '2026.12.30-CF16';
 const TIMES = [];
 async function rawCall(fn, ...args){
   if (API_URL.indexOf('請貼上') >= 0) throw new Error('index.html 裡的 API_URL 還沒設定，請貼上 Cloudflare Worker 的網址');
@@ -567,9 +567,11 @@ async function checkDay(){
     if (FORM_PAGES.indexOf(S.page) < 0) go(S.page, S.arg); else toast('已經是 ' + S.today + ' 了，剩餘天數會在下次載入時更新');
   } catch (e) {} finally { S.dayBusy = false; }
 }
-/* ---------- 更新說明：每次更新改 NEWS 的 id，每個帳號在每台裝置會跳出一次 ----------
+/* ---------- 更新說明：每次更新在 NEWS 最前面加一段（id 用日期），每個帳號在每台裝置只跳一次、只跳沒看過的 ----------
    p：有這個權限的人才看得到（同選單）；沒有 p 就是大家都看得到 */
-const NEWS = {id: '2026-12-29', title: '系統更新了（12/29）', list: [
+const NEWS = [{id: '2026-12-30', day: '12/30', list: [
+  {p: '報表', t: '入帳核對會認 Lost Posting', d: '自動讀說明欄的房號，獨立列一區，不再算成漏入帳；有沒有沖掉也會寫。'}
+]}, {id: '2026-12-29', day: '12/29', list: [
   {p: '補入房', t: '客人另外多要的，登記「銷售」', d: '在「補入房」選好房號，按「客人另外多要？」。房內原本的數量和效期不會動。'},
   {p: '補入房', t: '多間一起補，填錯可以只撤回一間', d: '在那張單按「單間撤回」，其他房間不變。'},
   {p: '出庫', t: '出入庫多了「退回」', d: 'B倉多拿的、房間撤下來還能用的，退回 A倉。'},
@@ -577,15 +579,16 @@ const NEWS = {id: '2026-12-29', title: '系統更新了（12/29）', list: [
   {t: '網路斷掉不用怕登記兩次', d: '恢復後內容不要改，直接再按一次送出。'},
   {p: '盤點調整', t: '盤點填到一半會幫你留著', d: '同一台裝置保留 24 小時。'},
   {p: '報表', t: '新功能「入帳核對」', d: '上傳 Journal 報表 PDF，列出漏入帳的房間和品項。'}
-]};
+]}];
 const newsKey = () => 'minibar_news_' + S.user.acc;
-async function showNews(){
-  await modal(NEWS.title, `<ol class="news">${NEWS.list.filter(x => can(x.p)).map(x => `<li><b>${esc(x.t)}</b><div>${esc(x.d)}</div></li>`).join('')}</ol><p class="hint">想再看一次：選單最下面「修改密碼 / 登出」。</p>`, [{t: '知道了', cls: 'pri', v: true}]);
-  S.news = newsKey() + NEWS.id; try { localStorage.setItem(newsKey(), NEWS.id); } catch (e) {}
+async function showNews(after){
+  const L = NEWS.filter(n => !(after >= n.id)).map(n => ({day: n.day, list: n.list.filter(x => can(x.p))})).filter(n => n.list.length);
+  if (L.length) await modal('系統更新了（' + L[0].day + '）', L.map((n, k) => `${k ? `<div class="sec">${n.day} 更新的</div>` : ''}<ol class="news">${n.list.map(x => `<li><b>${esc(x.t)}</b><div>${esc(x.d)}</div></li>`).join('')}</ol>`).join('') + '<p class="hint">想再看一次：選單最下面「修改密碼 / 登出」。</p>', [{t: '知道了', cls: 'pri', v: true}]);
+  S.news = newsKey() + NEWS[0].id; try { localStorage.setItem(newsKey(), NEWS[0].id); } catch (e) {}
 }
 async function firstNews(){
-  let seen = ''; try { seen = localStorage.getItem(newsKey()); } catch (e) {}
-  if (seen !== NEWS.id && S.news !== newsKey() + NEWS.id) await showNews();
+  let seen = ''; try { seen = localStorage.getItem(newsKey()) || ''; } catch (e) {}
+  if (seen < NEWS[0].id && S.news !== newsKey() + NEWS[0].id) await showNews(seen);
 }
 /* 有新版時提醒重新整理（version.json 跟著網頁一起更新） */
 async function checkVer(){
@@ -1746,43 +1749,76 @@ async function readJournal(file){
       if (d) {
         const code = l.t.find(i => /^\d{2}-\d{3,6}$/.test(i.s)), room = l.t.find(i => i.x > hd.room.x - 4 && i.x < hd.name.x - 6 && /^\d{3,4}$/.test(i.s));
         const amt = l.t.find(i => i.x > hd.login.r + 5 && i.x < hd.deb.r && isNum(i.s)), ds = code && l.t.find(i => i.x > code.r && i.x < hd.cash.x - 10 && !isNum(i.s));
-        cur = {d: d[3] + '-' + d[2] + '-' + d[1], t: d[4] || (l.t.find(i => /^\d{2}:\d{2}$/.test(i.s)) || {s: ''}).s, room: room ? room.s.replace(/^0+/, '') : '', code: code ? code.s : '', amt: amt ? num(amt.s) : NaN, lost: /LostPosting/i.test(all), why: ''};
+        cur = {d: d[3] + '-' + d[2] + '-' + d[1], t: d[4] || (l.t.find(i => /^\d{2}:\d{2}$/.test(i.s)) || {s: ''}).s, room: room ? room.s.replace(/^0+/, '') : '', code: code ? code.s : '', amt: amt ? num(amt.s) : NaN, lost: /Lost ?Posting/i.test(all), why: '', rem: ''};
         if (code && ds && !names[code.s]) names[code.s] = ds.s.replace(/^Minibar\s*-\s*/i, '');
         rows.push(cur); return;
       }
       if (/^No\. of Transactions/.test(f.s)) { cur = null; const n = l.t.filter(i => isNum(i.s)); if (n.length) tot.n += num(n[0].s); return; }
       if (/^Grand Total/.test(f.s)) { cur = null; const n = l.t.find(i => i.x > f.r && isNum(i.s)); if (n) tot.grand = num(n.s); return; }
       if (/^Transaction Code/.test(all) || /Transaction Code:$/.test(all)) { cur = null; return; }
-      if (cur && cur.lost) l.t.forEach(i => { if (i.x < hd.desc.x - 6 || i.x > hd.cash.x - 40) return; const m = /Room # ?(\d{3,4})/.exec(i.s); if (m && !cur.room) cur.room = m[1].replace(/^0+/, ''); const w = /Lost Reason: ?(.+)/.exec(i.s); if (w) cur.why = w[1]; });
+      if (cur && cur.lost) l.t.forEach(i => { if (i.x < hd.desc.x - 6 || i.x > hd.cash.x - 40) return; cur.rem += ' ' + i.s; const m = /Room # ?(\d{3,4})/.exec(i.s); if (m && !cur.room) cur.room = m[1].replace(/^0+/, ''); const w = /Lost Reason: ?(.+)/.exec(i.s); if (w) cur.why = w[1]; });
     });
   }
   if (!rows.length) throw new Error('這份報表裡沒有任何入帳紀錄');
+  rows.forEach(x => { if (x.lost && !x.room) x.room = remRoom(x.rem, Math.abs(x.amt)); delete x.rem; }); // 說明欄不留，裡面可能有人名
   const bad = rows.filter(x => !x.code || isNaN(x.amt)).length, sum = Math.round(rows.reduce((a, x) => a + (x.amt || 0), 0) * 100) / 100;
   return {rows, names, sum, ok: !bad && (!tot.n || tot.n === rows.length) && (tot.grand === null || Math.abs(tot.grand - sum) < 0.01), grand: tot.grand, n: tot.n,
     from: rows.reduce((m, x) => x.d < m ? x.d : m, rows[0].d), to: rows.reduce((m, x) => x.d > m ? x.d : m, rows[0].d)};
 }
+/** 手打的說明，例如「1807 12/19退房，入錯帳」：只認系統裡有的房號，剛好一間才算；日期、金額不算 */
+function remRoom(t, amt){
+  const f = new Set(), re = /(^|[^\d\/.:,$-])0?(\d{3,4})(?![\d\/:年月元]|[.,-]\d| ?(?:TWD|NTD?|ml))/gi; let m;
+  while ((m = re.exec(t || ''))) { if (+m[2] !== amt && S.rooms.some(r => r.room === m[2])) f.add(m[2]); re.lastIndex = m.index + m[0].length; }
+  return f.size === 1 ? [...f][0] : '';
+}
+/** Lost Posting（入帳時客人帳已關，進了暫存帳）有沒有沖掉。沖帳大多沒寫房號：用代碼、金額、時間對，對不出是哪一間就說分不出來，不猜 */
+function lostState(rows){
+  const at = x => x.d + ' ' + x.t, L = rows.filter(x => x.lost && x.code && !isNaN(x.amt)), by = {}; let left = 0;
+  L.forEach(x => (by[x.code] = by[x.code] || []).push(x));
+  Object.values(by).forEach(R => {
+    const post = R.filter(x => x.amt > 0 && x.room), fix = R.filter(x => x.amt > 0 && !x.room); let neg = R.filter(x => x.amt < 0);
+    const use = n => { neg = neg.filter(x => x !== n); };
+    post.forEach(x => { x.st = ''; });
+    neg.filter(n => n.room).forEach(n => { const p = post.filter(x => !x.st && x.room === n.room && x.amt === -n.amt && at(x) <= at(n)).pop(); if (p) p.st = 'off'; use(n); }); // 有寫房號的沖帳，直接對
+    fix.forEach(x => { const n = neg.find(y => y.amt === -x.amt); if (n) use(n); }); // 沖錯又加回來的，兩筆抵掉
+    [...new Set(post.filter(x => !x.st).map(x => x.amt))].forEach(a => {
+      const Q = post.filter(x => !x.st && x.amt === a), N = neg.filter(n => n.amt === -a), can = Q.filter(x => N.some(n => at(n) >= at(x)));
+      const pool = N.slice(), got = []; can.slice().sort((x, y) => at(x) < at(y) ? 1 : -1).forEach(x => { const k = pool.findIndex(n => at(n) >= at(x)); if (k >= 0) got.push(pool.splice(k, 1)[0]); });
+      const all = got.length === can.length; can.forEach(x => { x.st = all ? 'off' : '?'; }); got.forEach(use);
+    });
+    post.filter(x => !x.st).forEach(x => { x.st = neg.some(n => at(n) >= at(x) && n.amt !== -x.amt) ? '?' : 'on'; });
+    left += neg.length;
+  });
+  return left; // 沒寫房號、也對不到的沖帳有幾筆
+}
 /** 核對：同一段期間，每間房每個品項「系統補了幾個」對「帳上淨額等於幾個」 */
 function matchPost(J, P, map){
-  const price = {}, cnt = {}, G = {}, hasCode = {};
+  const price = {}, cnt = {}, G = {}, hasCode = {}, left = lostState(J.rows);
   J.rows.forEach(x => { if (x.amt > 0) { const c = cnt[x.code] = cnt[x.code] || {}; c[x.amt] = (c[x.amt] || 0) + 1; } });
   Object.keys(cnt).forEach(k => price[k] = +Object.keys(cnt[k]).sort((a, b) => cnt[k][b] - cnt[k][a] || b - a)[0]); // 單價：出現最多次的金額
   Object.keys(map).forEach(k => { if (map[k] !== '-') hasCode[map[k]] = 1; });
-  const g = (room, id) => G[room + '|' + id] = G[room + '|' + id] || {room, id, need: 0, when: [], net: 0, lost: 0, n: 0, why: '', price: 0, near: []};
+  const g = (room, id) => G[room + '|' + id] = G[room + '|' + id] || {room, id, need: 0, when: [], net: 0, lost: 0, n: 0, why: '', price: 0, near: [], lp: []};
   P.forEach(x => { const e = g(x[3], x[4]); if (x[0] >= J.from && x[0] <= J.to) { e.need += x[5]; e.when.push(x[0].slice(5) + ' ' + x[1] + (x[2] === '銷售' ? '（銷售）' : '')); } else e.near.push(x[0].slice(5)); });
-  J.rows.forEach(x => { const id = map[x.code]; if (!id || id === '-' || !x.room) return; const e = g(x.room, id); e.n++; e.price = price[x.code] || e.price; if (x.lost) e.lost += x.amt; else e.net += x.amt; if (x.why) e.why = x.why; });
-  const out = {miss: [], rev: [], less: [], ok: [], extra: [], nocode: []};
+  J.rows.forEach(x => { const id = map[x.code]; if (!id || id === '-' || !x.room) return; const e = g(x.room, id); e.n++; e.price = price[x.code] || e.price; if (x.lost) { if (x.amt > 0) { e.lost += x.amt; e.lp.push(x.st); } } else e.net += x.amt; if (x.why) e.why = x.why; });
+  const out = {miss: [], lost: [], rev: [], less: [], ok: [], extra: [], lostx: [], nocode: []};
+  const lpTxt = e => { const c = k => e.lp.filter(x => x === k).length, n = e.lp.length, on = c('on'), off = c('off'), q = c('?');
+    e.on = on ? 0 : q ? 1 : 2;
+    return (off === n ? '已沖掉' : on === n ? '還沒沖掉' : q === n ? '有沖帳，分不出是不是這一間' : [on ? on + ' 筆還沒沖掉' : '', q ? q + ' 筆分不出來' : '', off ? off + ' 筆已沖掉' : ''].filter(Boolean).join('、')) + (n > 1 ? '（入了 ' + n + ' 次）' : '') + (e.why && whyTxt(e.why) === e.why ? '；' + e.why : ''); };
   Object.values(G).forEach(e => {
     const got = e.price ? e.net / e.price : 0; e.got = Math.round(got * 100) / 100;
+    const lq = e.price ? e.lost / e.price : 0; e.lq = Math.round(lq * 100) / 100;
+    if (!e.need && e.net <= 0.5 && e.lp.length) { e.note = lpTxt(e) + (e.near.length ? '；系統記在 ' + [...new Set(e.near)].join('、') : ''); out.lostx.push(e); return; }
     if (!e.need) { if (e.net > 0.5) { e.note = e.near.length ? '系統記在 ' + [...new Set(e.near)].join('、') : '系統沒有這筆補入房或銷售'; out.extra.push(e); } return; }
     if (e.n && got >= e.need - 0.01) { e.note = got > e.need + 0.01 ? '帳上 ' + e.got + ' 個，比系統多' : ''; out.ok.push(e); if (got > e.need + 0.01) out.extra.push(e); return; }
+    if (e.lp.length && Math.max(got, 0) + lq >= e.need - 0.01) { e.note = lpTxt(e) + (e.net > 0.5 ? '；另外客人帳上有 ' + e.net + ' 元' : ''); out.lost.push(e); return; }
+    if (e.lp.length) { e.note = '應入 ' + e.need + ' 個，客人帳 ' + Math.max(e.got, 0) + ' 個、Lost Posting ' + e.lq + ' 個（' + lpTxt(e) + '）'; out.less.push(e); return; }
     if (e.net > 0.5) { e.note = '應入 ' + e.need + ' 個，帳上只有 ' + e.net + ' 元（約 ' + e.got + ' 個）'; out.less.push(e); return; }
-    if (e.lost > 0.5) { e.note = '還掛在暫存帳（Lost Posting），沒有進客人帳' + (e.why ? '：' + whyTxt(e.why) : ''); out.miss.push(e); return; }
     if (e.n) { e.note = '入過又沖掉' + (e.why ? '：' + whyTxt(e.why) : ''); out.rev.push(e); return; }
     if (!hasCode[e.id]) { out.nocode.push(e); return; }
     e.note = '報表上找不到'; out.miss.push(e);
   });
-  const by = (a, b) => (+a.room - +b.room) || (a.id < b.id ? -1 : 1); Object.values(out).forEach(L => L.sort(by));
-  return out;
+  const by = (a, b) => (+a.room - +b.room) || (a.id < b.id ? -1 : 1); Object.values(out).forEach(L => L.sort(by)); out.lost.sort((a, b) => a.on - b.on || by(a, b)); // 還沒沖掉的排前面
+  out.left = left; return out;
 }
 const whyTxt = w => /closed account/i.test(w) ? '入帳時客人帳已關閉' : w;
 function pPost(){
@@ -1796,17 +1832,17 @@ function pPost(){
   });
   function show(){
     const M = matchPost(J, P0, map), codes = [...new Set(J.rows.map(x => x.code))].sort(), un = codes.filter(c => !map[c]);
-    const sec = (k, t, color, tip) => M[k].length ? `<div class="card"><div class="sec" style="margin-top:0;color:${color}">${t}（${M[k].length}）</div>${tip ? `<p class="hint">${tip}</p>` : ''}${sumTable(['房號', '品項', '系統', '登記時間', '說明'], M[k].map(e => [e.room, IT(e.id).zh, e.need || '—', e.when.join('、') || '—', e.note || '']))}</div>` : '';
+    const sec = (k, t, color, tip) => M[k].length ? `<div class="card"><div class="sec" style="margin-top:0;color:${color}">${t}（${M[k].length}）</div>${tip ? `<p class="hint">${tip}</p>` : ''}${/^lost/.test(k) ? sumTable(['房號', '品項', '狀態', '系統', '登記時間'], M[k].map(e => [e.room, IT(e.id).zh, e.note, e.need || '—', e.when.join('、') || '—'])) : sumTable(['房號', '品項', '系統', '登記時間', '說明'], M[k].map(e => [e.room, IT(e.id).zh, e.need || '—', e.when.join('、') || '—', e.note || '']))}</div>` : '';
     $('#out').innerHTML = `<div class="card"><div class="sec" style="margin-top:0">${esc(J.from === J.to ? J.from : J.from + ' 到 ' + J.to)}</div>
       ${J.ok ? `<p class="hint">報表 ${J.rows.length} 筆、合計 ${J.sum.toLocaleString()} 元，和報表總計相符。</p>` : `<p style="color:var(--red)"><b>讀到 ${J.rows.length} 筆、${J.sum.toLocaleString()} 元，和報表總計（${J.n} 筆、${J.grand === null ? '—' : J.grand.toLocaleString()} 元）不一樣，結果可能不完整。</b></p>`}
-      <div class="kpis">${[['miss', '漏入帳', 'var(--red)'], ['rev', '入過又沖掉', 'var(--yel)'], ['less', '金額不足', 'var(--yel)'], ['ok', '有入帳', 'var(--grn)']].map(x => `<div class="kpi"><div class="v" style="color:${x[2]}">${M[x[0]].length}</div><div class="l">${x[1]}</div></div>`).join('')}</div>
+      <div class="kpis">${[['miss', '漏入帳', 'var(--red)'], ['lost', 'Lost Posting', 'var(--yel)'], ['rev', '入過又沖掉', 'var(--yel)'], ['less', '金額不足', 'var(--yel)'], ['ok', '有入帳', 'var(--grn)']].map(x => `<div class="kpi"><div class="v" style="color:${x[2]}">${M[x[0]].length}</div><div class="l">${x[1]}</div></div>`).join('')}</div>
       <div class="row noprint" style="margin-top:10px"><button class="btn" id="ex">匯出</button></div></div>` +
       (un.length ? `<div class="card" style="border:1.5px solid var(--red)"><b>有 ${un.length} 個入帳代碼還沒對應品項</b><p class="hint">到最下面「代碼對應」選好，才會算進來：${un.map(c => esc(c + ' ' + (J.names[c] || ''))).join('、')}</p></div>` : '') +
-      sec('miss', '漏入帳', 'var(--red)', '系統有登記，這份報表的客人帳上沒有。也可能入在前後一天，建議一次匯出幾天的報表一起對。') + sec('rev', '入過又沖掉', 'var(--yel)', '有沒有改用別的方式收，報表看不出來，請和櫃台確認。') + sec('less', '金額不足', 'var(--yel)') +
+      sec('miss', '漏入帳', 'var(--red)', '系統有登記，這份報表上找不到。也可能入在前後一天，建議一次匯出幾天的報表一起對。') + sec('lost', 'Lost Posting', 'var(--yel)', '有入帳，但入帳時客人帳已關，進了暫存帳，沒有進客人帳。房號是從說明欄讀的。<br>沖帳多半沒寫房號，「已沖掉」是用品項、金額和時間對出來的。' + (M.left ? '另外 ' + M.left + ' 筆沖帳對不到這份報表的入帳，可能是前幾天的，沒有算進來。' : '')) + sec('lostx', 'Lost Posting 有，系統沒有登記', 'var(--ink)', '可能入錯品項或房號，或忘了登記補入房。') + sec('rev', '入過又沖掉', 'var(--yel)', '有沒有改用別的方式收，報表看不出來，請和櫃台確認。') + sec('less', '金額不足', 'var(--yel)') +
       sec('extra', '帳上有，系統沒有或比較少', 'var(--ink)', '可能忘了登記補入房，或登記在前後一天。') + sec('nocode', '還沒有入帳代碼的品項', 'var(--ink)', '這些品項從沒對應過代碼，所以不算漏。要收費的話，等報表出現它的代碼時在下面對應。') + sec('ok', '有入帳', 'var(--ink)') +
       `<details class="card"><summary><b>代碼對應</b>　<span class="muted">報表的入帳代碼是哪個品項</span></summary><div style="margin-top:8px">${codes.map(c => `<label style="display:block;margin:8px 0">${esc(c)}　${esc(J.names[c] || '')}<select data-code="${esc(c)}" style="width:100%"><option value="">— 還沒對應 —</option><option value="-" ${map[c] === '-' ? 'selected' : ''}>不是迷你吧品項</option>${S.items.map(i => `<option value="${esc(i.id)}" ${map[c] === i.id ? 'selected' : ''}>${esc(i.zh)}</option>`).join('')}</select></label>`).join('')}<button class="btn pri" id="sv">儲存對應</button></div></details>`;
     $('#ex').onclick = () => run(() => exportT('入帳核對_' + J.from + (J.to === J.from ? '' : '至' + J.to), ['結果', '房號', '品項', '系統數量', '登記時間', '帳上淨額', '說明'],
-      [['miss', '漏入帳'], ['rev', '入過又沖掉'], ['less', '金額不足'], ['extra', '帳上有系統沒有'], ['nocode', '沒有代碼'], ['ok', '有入帳']].flatMap(x => M[x[0]].map(e => [x[1], e.room, IT(e.id).zh, e.need, e.when.join('、'), e.net, e.note || '']))));
+      [['miss', '漏入帳'], ['lost', 'Lost Posting'], ['lostx', 'Lost Posting 有系統沒有'], ['rev', '入過又沖掉'], ['less', '金額不足'], ['extra', '帳上有系統沒有'], ['nocode', '沒有代碼'], ['ok', '有入帳']].flatMap(x => M[x[0]].map(e => [x[1], e.room, IT(e.id).zh, e.need, e.when.join('、'), e.net, e.note || '']))));
     $('#sv').onclick = () => run(async () => { const m = Object.assign({}, map); $$('[data-code]').forEach(x => { if (x.value) m[x.dataset.code] = x.value; else delete m[x.dataset.code]; }); map = Object.assign({}, await call('apiSavePostMap', m)); toast('已儲存對應'); show(); });
   }
 }
@@ -2090,7 +2126,7 @@ function pMe(){
     $('#op').value = $('#np').value = $('#np2').value = '';
     toast('密碼已更新');
   });
-  $('#news').onclick = () => run(showNews);
+  $('#news').onclick = () => run(() => showNews(''));
   $('#spd').onclick = () => run(async () => {
     const rows = [];
     for (let i = 0; i < 3; i++) {
