@@ -18,10 +18,10 @@ document.documentElement.setAttribute('data-theme',t);})();
 </script>
 <style>
 :root{--bg:#F4F5F7;--card:#FFFFFF;--line:#E6E8EC;--line2:#D5D9E0;--ink:#1B1F27;--mute:#5F6775;--pri:#3E5BD9;--pri-h:#3149B8;--pri2:#EAEEFC;--onpri:#FFFFFF;--field:#FAFBFC;--seg:#ECEEF2;--track:#EEF0F3;--second:#0F8A80;
-  --red:#B42318;--redbg:#FDECEC;--yel:#8A5A00;--yelbg:#FFF4D6;--grn:#1E7B45;--grnbg:#E7F5EC;--dark:#7B0016;--darkbg:#F6D9DE;--grbg:#ECEEF2;
+  --red:#B42318;--redbg:#FDECEC;--yel:#8A5A00;--yelbg:#FFF4D6;--grn:#1E7B45;--grnbg:#E7F5EC;--dark:#7B0016;--darkbg:#F6D9DE;--grbg:#ECEEF2;--tealbg:#E0F2F0;
   --st-x:#B42318;--st-r:#E25C3B;--st-o:#E0A100;--st-g:#2E9E5B;--ok:#1E7B45;--overlay:rgba(15,18,24,.45);--shadow:0 1px 2px rgba(16,24,40,.04);color-scheme:light}
 html[data-theme=dark]{--bg:#0E1014;--card:#171A20;--line:#262B34;--line2:#323844;--ink:#E8EAEE;--mute:#9AA2AF;--pri:#8FA6FF;--pri-h:#A7B9FF;--pri2:rgba(143,166,255,.14);--onpri:#0E1014;--field:#1D2128;--seg:#22262E;--track:#232831;--second:#4FB8AE;
-  --red:#FF9F94;--redbg:rgba(255,138,128,.14);--yel:#F5C26B;--yelbg:rgba(245,194,107,.14);--grn:#7FD3A2;--grnbg:rgba(91,196,137,.14);--dark:#FF7B7B;--darkbg:rgba(255,107,107,.22);--grbg:#262B34;
+  --red:#FF9F94;--redbg:rgba(255,138,128,.14);--yel:#F5C26B;--yelbg:rgba(245,194,107,.14);--grn:#7FD3A2;--grnbg:rgba(91,196,137,.14);--dark:#FF7B7B;--darkbg:rgba(255,107,107,.22);--grbg:#262B34;--tealbg:rgba(79,184,174,.16);
   --st-x:#FF6B6B;--st-r:#FF9F80;--st-o:#F5C26B;--st-g:#5BC489;--ok:#2E7D4F;--overlay:rgba(0,0,0,.6);--shadow:none;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Noto Sans TC",-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;-webkit-font-smoothing:antialiased}
@@ -199,6 +199,91 @@ body.nologin nav#nav{display:none}
   .cards tr.dis{display:none}
 }
 @media(max-width:600px){.t .ie{display:none}.cards .ie{display:block}.t select{max-width:100%;font-size:14px}.t td,.t th{padding:7px 6px}input[type=number]{width:56px}h2{font-size:18px}}
+.tone-b{background:var(--pri2)!important;color:var(--pri)!important}.tone-g{background:var(--grnbg)!important;color:var(--grn)!important}.tone-o{background:var(--yelbg)!important;color:var(--yel)!important}.tone-r{background:var(--redbg)!important;color:var(--red)!important}.tone-t{background:var(--tealbg)!important;color:var(--second)!important}.tone-n{background:var(--grbg)!important;color:var(--mute)!important}
+/* 選單：電腦是左邊的圖示清單，手機是整頁的圖示 */
+nav a{display:flex;align-items:center;gap:10px}
+nav .ic{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none}
+nav .ic svg{width:16px;height:16px}
+nav a small{display:none;color:var(--mute);font-weight:400;font-size:12px;line-height:1.35}
+nav .nt{min-width:0;line-height:1.3}
+nav .find{width:100%;margin:2px 0 4px}
+nav .none{padding:12px;color:var(--mute);font-size:14px;line-height:1.6}
+@media(max-width:820px){
+  nav{right:0;width:auto;bottom:calc(62px + env(safe-area-inset-bottom));transform:translateY(24px);opacity:0;visibility:hidden;box-shadow:none;border:0;background:var(--bg);padding:10px 14px 18px;transition:.15s}
+  nav.open{opacity:1;visibility:visible}
+  nav .gr.top{display:none!important}
+  nav .g{padding:12px 2px 6px;font-size:13px;font-weight:700}
+  nav .gr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  nav .gr a{flex-direction:column;gap:6px;margin:0;padding:10px 2px 9px;background:var(--card);border:1px solid var(--line);border-radius:14px;text-align:center;font-size:12.5px}
+  nav .gr a.on{border-color:var(--pri)}
+  nav .gr .ic{width:36px;height:36px;border-radius:11px}
+  nav .gr .ic svg{width:20px;height:20px}
+  nav .gr.list{grid-template-columns:1fr}
+  nav .gr.list a{flex-direction:row;text-align:left;padding:10px 12px;font-size:15px;gap:12px}
+  nav .gr.list a small{display:block}
+}
+/* 首頁 */
+.qa.big{grid-template-columns:repeat(3,1fr);gap:10px}
+.qa.big a{font-size:16px;font-weight:700;padding:14px 4px 12px;gap:7px}
+.qa.big a span{width:46px;height:46px;border-radius:14px}
+.qa.big a svg{width:25px;height:25px}
+.qa.big a small{font-size:12px;font-weight:400;color:var(--mute);line-height:1.3}
+.hq{display:flex;align-items:center;gap:12px}
+.hq b{white-space:nowrap}
+.hq input{flex:1;min-width:0;height:46px;font-size:18px;font-weight:700}
+.hqb{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px;margin-top:10px}
+.hqb .btn{padding:11px 2px;text-align:center;font-size:14px}
+.todo a{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer;line-height:1.45}
+.todo a:first-of-type{border-top:0}
+.todo a b{font-size:20px;min-width:34px;text-align:center}
+.todo a span{flex:1;min-width:0}
+.todo a i{font-style:normal;color:var(--mute);font-size:20px}
+.cta.sub{background:var(--card);color:var(--pri);border:1.5px solid var(--pri);height:50px;font-size:16px}
+.cta.sub:hover{background:var(--pri2)}
+#hmore>summary{cursor:pointer;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px;font-weight:700}
+#hmore>summary::-webkit-details-marker{display:none}
+#hmore>summary::after{content:'展開 ▾';float:right;color:var(--mute);font-weight:400;font-size:13px}
+#hmore[open]>summary::after{content:'收起 ▴'}
+@media(min-width:821px){.qa.big{grid-template-columns:repeat(6,1fr)}}
+/* 直接打房號 */
+.rp{display:flex;gap:8px;align-items:stretch}
+.rp .rpi{width:92px;flex:none;text-align:center;font-weight:700}
+.rp select{flex:1;min-width:0}
+.l1{font-size:14px;color:var(--mute)}.l1 .ln{display:none}
+.nolist tr.far{display:none!important}
+/* 手機：品項一列一個，數量在右邊，不用一直往下滑 */
+@media(max-width:700px){
+  .cards.slim tr{grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:10px 12px;margin-bottom:7px;border-radius:14px}
+  .cards.slim td:nth-child(n){grid-column:1;font-size:13px;line-height:1.55;padding:0}
+  .cards.slim .tag{font-size:11px;padding:0 6px}
+  .cards.slim .l1 .ln{display:inline}
+  .cards.slim .l1 .ld{display:none}
+  .cards.slim td:first-child{font-size:15.5px}
+  .cards.slim .ie{display:none}
+  .cards.slim td.qc{grid-column:2;grid-row:1/span 3;align-self:center}
+  .cards.slim td.ac{grid-column:2;text-align:right}
+  .cards.slim td.ac:empty{display:none}
+  .cards.slim td:has(.ac0){display:none}
+  .cards.slim td[data-l]::before{display:none}
+  .cards.slim td.ir::before{display:inline;content:'房內 ';margin:0}
+  .cards.slim select.lot{padding:6px 8px;font-size:14px;margin-top:2px}
+  .l1{font-size:13px}
+}
+.cnt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cnt button{font:inherit;text-align:left;background:var(--field);color:var(--ink);border:1.5px solid var(--line2);border-radius:14px;padding:11px 12px;cursor:pointer;line-height:1.45;min-width:0}
+.cnt button.on{border-color:var(--pri);background:var(--pri2)}
+.cnt b{display:block;font-size:15.5px}.cnt small{font-size:12.5px;color:var(--mute);display:block}
+.cnt .ok{color:var(--grn);font-weight:700}.cnt .no{color:var(--red);font-weight:700}
+.poi{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.poi span:last-child{white-space:nowrap}
+@media(max-width:700px){
+  .cards.slim.adj td.qc{grid-row:1/span 2}
+  .cards.slim.adj td.df{grid-column:2;grid-row:3;text-align:center}
+  .cards.slim.adj td.df::before{display:inline;content:'差 ';margin:0;font-size:13px}
+  .cards.slim.adj td.sn{text-align:left}
+  .cards.slim.adj td.sn::before{display:inline;content:'系統 ';margin:0;font-size:13px}
+  .cards.slim.adj td.sz{display:none}
+}
 ol.news{margin:0;padding-left:22px}ol.news li{margin-bottom:12px}ol.news li::marker{font-weight:700;color:var(--pri)}ol.news div{font-size:14px;color:var(--mute);margin-top:2px;line-height:1.55}
 .ub{display:flex;flex-direction:column;gap:6px}
 .rms{background:var(--seg);border-radius:12px;padding:8px 10px;margin:2px 0 10px}
@@ -252,7 +337,7 @@ function getToken(){ try { return localStorage.getItem(TOKEN_KEY) || S.token || 
 function setToken(t){ S.token = t || ''; S.prefs = null; try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
 // ↓↓↓ 把這裡換成你的 Cloudflare Worker 網址（例如 https://minibar-api.你的帳號.workers.dev）
 const API_URL = 'https://minibar-api.alenliu666.workers.dev';
-const APP_VER = '2027.01.02-CF17';
+const APP_VER = '2027.01.02-CF19';
 const TIMES = [];
 async function rawCall(fn, ...args){
   if (API_URL.indexOf('請貼上') >= 0) throw new Error('index.html 裡的 API_URL 還沒設定，請貼上 Cloudflare Worker 的網址');
@@ -334,6 +419,7 @@ async function undoDoc(doc){
   if (!ok) return;
   const r = await call('apiSubmit', {op: '撤回', doc});
   toast('已撤回 ' + doc + '（撤回紀錄 ' + r.doc + '）');
+  if (unsent()) return loadRecent(); // 上面還有填到一半的，不要清掉
   go(S.page, S.arg);
 }
 async function loadRecent(more){
@@ -418,9 +504,9 @@ const roomsOn = () => S.rooms.filter(r => r.on);
 function roomSel(id, val){
   const fl = {};
   roomsOn().forEach(r => (fl[r.floor] = fl[r.floor] || []).push(r.room));
-  return `<select id="${id}"><option value="">— 選擇房號 —</option>` +
+  return `<span class="rp"><input class="rpi" inputmode="numeric" placeholder="打房號" aria-label="打房號" autocomplete="off"><select id="${id}"><option value="">— 選擇房號 —</option>` +
     Object.keys(fl).sort((a, b) => +a - +b).map(f => `<optgroup label="${esc(f)}F">` +
-      fl[f].map(r => `<option ${r === val ? 'selected' : ''}>${esc(r)}</option>`).join('') + '</optgroup>').join('') + '</select>';
+      fl[f].map(r => `<option ${r === val ? 'selected' : ''}>${esc(r)}</option>`).join('') + '</optgroup>').join('') + '</select></span>';
 }
 // 過期品不能補進房間或賣出；usable = 可以用的批次
 const usable = L => (L || []).filter(l => l.days >= 0);
@@ -448,6 +534,9 @@ function parNote(L){
 function lotOpt(l, sel, block){
   return `<option value="${esc(l.id)}" data-q="${l.qty}" ${sel ? 'selected' : ''} ${block && l.days < 0 ? 'disabled' : ''}>${l.exp === NOEXP ? '無效期' : esc(l.exp) + '（' + (l.days < 0 ? '已過期' : '剩' + l.days + '天') + '）'} × ${l.qty}${l.status !== '正常' ? '［' + esc(l.status) + '］' : ''}</option>`;
 }
+/** 批次：只有一批就直接寫出來，兩批以上才要選 */
+const lotSel = (L, all, block) => L.length > 1 ? `<select class="lot">${L.map((l, k) => lotOpt(l, k === 0)).join('')}</select>${block ? expTag(all) : ''}`
+  : `<select class="lot" hidden>${lotOpt(L[0], true)}</select><span class="l1"><span class="ln">${esc(/^[AB]$/.test(L[0].loc) ? locName(L[0].loc) : '房內')} </span>${L[0].exp === NOEXP ? '無效期' : esc(L[0].exp) + `<span class="${L[0].days > S.settings.notify ? 'ld' : ''}">（${L[0].days < 0 ? '已過期' : '剩' + L[0].days + '天'}）</span>`} × ${L[0].qty}${L[0].status !== '正常' ? '［' + esc(L[0].status) + '］' : ''}</span>${block ? expTag(all) : ''}`;
 function sumTable(head, rows, totalCol){
   let t = '<div class="tw"><table class="t"><thead><tr>' + head.map(h => `<th>${esc(h)}</th>`).join('') + '</tr></thead><tbody>' +
     rows.map(r => '<tr>' + r.map(c => `<td>${esc(fxCell(c))}</td>`).join('') + '</tr>').join('') + '</tbody>';
@@ -483,60 +572,120 @@ function tableData(tbl){
 }
 
 /* ================= 導覽 ================= */
+const ico = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"></path></svg>`;
+/* g 分組、t 標題、s 圖示下的短名稱、d 什麼時候用、k 搜尋用的其他說法、c 顏色、i 圖示、p 權限 */
 const PAGES = {
-  home:   {g:'', t:'首頁', fn:pHome},
-  io:     {g:'作業登記', t:'出入庫登記', p:['進貨', '轉入', '轉出', '出庫'], fn:pIO},
-  refill: {g:'作業登記', t:'補入房', p:'補入房', fn:a => modeSeg('refill', a)},
-  swap:   {g:'作業登記', t:'即期更換', p:'即期更換', fn:a => modeSeg('swap', a)},
-  sell:   {g:'作業登記', t:'銷售', fn:a => pOut('銷售', null, a)},
-  sale:   {g:'作業登記', t:'即期販售', p:'即期販售', fn:() => pOut('即期販售')},
-  dmg:    {g:'作業登記', t:'破損 / 過期', p:'破損過期', fn:() => pOut('破損過期')},
-  adj:    {g:'作業登記', t:'盤點調整', p:'盤點調整', fn:pAdjust},
-  nearA:  {g:'即期與申報', t:'A倉即期品', fn:pNearA},
-  nearR:  {g:'即期與申報', t:'房間即期品', fn:pNearR},
-  decl:   {g:'即期與申報', t:'破損過期申報', p:'申報', fn:pDecl},
-  matrix: {g:'查詢與報表', t:'房間效期（總表／查詢）', fn:pMatrix},
-  stock:  {g:'查詢與報表', t:'各倉即時庫存', p:'報表', fn:pStock},
-  daily:  {g:'查詢與報表', t:'每日補入房統整', p:'報表', fn:pDaily},
-  post:   {g:'查詢與報表', t:'入帳核對', p:'報表', fn:pPost},
-  log:    {g:'查詢與報表', t:'異動明細', p:'報表', fn:pLog},
-  month:  {g:'查詢與報表', t:'月結報表', p:'報表', fn:pMonth},
-  trend:  {g:'查詢與報表', t:'消耗排行與趨勢', p:'報表', fn:pTrend},
-  reorder:{g:'查詢與報表', t:'進貨建議', p:'報表', fn:pReorder},
-  staff:  {g:'查詢與報表', t:'人員作業統計', p:'報表', fn:pStaff},
-  admin:  {g:'系統管理', t:'系統管理', p:'管理', fn:pAdmin},
-  me:     {g:'我的帳號', t:'修改密碼 / 登出', fn:pMe}
+  home:   {g:'', t:'首頁', fn:pHome, c:'n', i:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'},
+  refill: {g:'每天登記', t:'補入房', d:'補客人用掉的', k:'補房 迷你吧 消耗 喝掉 撤回 多間 批量', c:'b', i:'M4 4h16v16H4zM12 8v8M8 12h8', p:'補入房', fn:a => modeSeg('refill', a)},
+  sell:   {g:'每天登記', t:'銷售', d:'客人另外多要', k:'加點 多要 賣 櫃台 收費 撤回', c:'g', i:'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2', fn:a => pOut('銷售', null, a)},
+  swap:   {g:'每天登記', t:'即期更換', d:'換掉快到期的', k:'快到期 換貨 撿貨單 撤回 批量', c:'o', i:'M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5', p:'即期更換', fn:a => modeSeg('swap', a)},
+  io:     {g:'每天登記', t:'出入庫登記', s:'出入庫', d:'進貨、出庫', k:'進貨 轉入 轉出 出庫 退回 補足 標準量 補梯口 到貨 借調 撤回', c:'t', i:'M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4', p:['進貨', '轉入', '轉出', '出庫'], fn:pIO},
+  dmg:    {g:'每天登記', t:'破損 / 過期', d:'壞掉或過期', k:'壞掉 打破 報廢 撤回', c:'r', i:'M12 4l9 16H3zM12 10v4M12 17h.01', p:'破損過期', fn:() => pOut('破損過期')},
+  adj:    {g:'每天登記', t:'盤點', d:'每天清點，改成實際數量', k:'盤點調整 每日盤點 清點 數量不對 差異 遺失 少了 撤回', c:'n', i:'M8 3h8v4H8zM8 5H5v16h14V5h-3M9 14l2 2 4-4', p:'盤點調整', fn:pAdjust},
+  po:     {g:'每天登記', t:'叫貨中', d:'叫了還沒到的貨', k:'叫貨 訂貨 採購 未到 到貨 預計到貨', c:'t', i:'M3 6h11v10H3zM14 9h4l3 4v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', p:['進貨', '報表'], v:'CF19', fn:pPo},
+  nearR:  {g:'即期和申報', t:'房間即期品', d:'哪些房間快到期、要備多少貨', k:'快到期 備貨', c:'o', i:'M6 21V3h12v18M3 21h18M14.5 12h.01', fn:pNearR},
+  nearA:  {g:'即期和申報', t:'A倉即期品', d:'換下來的即期品和待申報', k:'快到期', c:'o', i:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2', fn:pNearA},
+  sale:   {g:'即期和申報', t:'即期販售', d:'即期品館內販售', k:'便宜賣 員工 撤回', c:'g', i:'M3 12V4h8l10 10-8 8zM7.5 8.5h.01', p:'即期販售', fn:() => pOut('即期販售')},
+  decl:   {g:'即期和申報', t:'破損過期申報', s:'破損申報', d:'向財務申報後扣除', k:'財務 扣除 報廢 申報紀錄 撤回', c:'r', i:'M6 3h9l4 4v14H6zM9 12h6M9 16h6', p:'申報', fn:pDecl},
+  matrix: {g:'查詢', t:'房間效期（總表／查詢）', s:'房間效期', d:'查房間、看缺貨', k:'效期 到期 缺貨 查房號 房內 幾個', c:'b', i:'M4 4h16v16H4zM4 10h16M10 4v16', fn:pMatrix},
+  stock:  {g:'查詢', t:'各倉即時庫存', s:'即時庫存', d:'現在每個倉庫有幾個', k:'還有幾個 剩多少 安全庫存', c:'t', i:'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10', p:'報表', fn:pStock},
+  daily:  {g:'查詢', t:'每日補入房統整', s:'每日補入房', d:'哪天補了哪些房間', k:'補房紀錄 誰補的 今天補了 昨天', c:'b', i:'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4', p:'報表', fn:pDaily},
+  post:   {g:'查詢', t:'入帳核對', d:'上傳報表找漏入帳', k:'漏入帳 Journal Lost Posting 報表 PDF 沖帳 櫃台', c:'g', i:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 11l2 2 4-4', p:'報表', fn:pPost},
+  log:    {g:'查詢', t:'異動明細', d:'每一筆登記的原始紀錄', k:'紀錄 誰改的 查單號 歷史 匯出', c:'n', i:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', p:'報表', fn:pLog},
+  month:  {g:'報表', t:'月結報表', d:'每月期初、異動、期末', k:'月底 財務 期初 期末 匯出', c:'n', i:'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3', p:'報表', fn:pMonth},
+  trend:  {g:'報表', t:'消耗排行與趨勢', s:'消耗排行', d:'哪個品項、哪層樓用最多', k:'排行 最多 趨勢 每月', c:'n', i:'M3 17l6-6 4 4 8-8M15 7h6v6', p:'報表', fn:pTrend},
+  reorder:{g:'報表', t:'進貨建議', d:'還能撐幾天、要進多少', k:'叫貨 訂貨 採購 可撐幾天', c:'n', i:'M3 4h2l2.5 11h10L20 7H6.2M9 20h.01M17 20h.01', p:'報表', fn:pReorder},
+  staff:  {g:'報表', t:'人員作業統計', s:'人員統計', d:'每個人登記了多少', k:'誰 做多少', c:'n', i:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 7M19 15a7 7 0 0 1 3 6', p:'報表', fn:pStaff},
+  admin:  {g:'設定', t:'系統管理', d:'品項、房間、人員、備份', k:'權限 帳號 新增人員 品項 房間 備份 信箱 停用 重設密碼 期初 匯入 改效期 標準量', c:'n', i:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z', p:'管理', fn:pAdmin},
+  me:     {g:'設定', t:'修改密碼 / 登出', s:'密碼、登出', d:'改密碼、登出、看更新說明', k:'登出 密碼 更新說明 版本 連線速度', c:'n', i:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', fn:pMe}
 };
+/** 看得到這一頁嗎：有權限，而且後端已經是有這個功能的版本 */
+const pOk = k => can(PAGES[k].p) && (!PAGES[k].v || String(S.ver || '') >= PAGES[k].v);
+const pName = k => PAGES[k].s || PAGES[k].t;
 const can = p => !p || p === '*' || (Array.isArray(p) ? p.some(x => S.user.perms[x]) : S.user.perms[p]);
+const navA = k => { const p = PAGES[k]; return `<a data-go="${k}" id="nav_${k}" title="${esc(wn(p.d || ''))}" class="${S.page === k ? 'on' : ''}"><span class="ic tone-${p.c}">${ico(p.i)}</span><span class="nt">${pName(k)}<small>${p.d || ''}</small></span></a>`; };
 function buildNav(){
-  let h = '', g = null;
-  Object.keys(PAGES).forEach(k => {
-    const p = PAGES[k]; if (!can(p.p)) return;
-    if (p.g !== g) { g = p.g; if (g) h += `<div class="g">${g}</div>`; }
-    h += `<a data-go="${k}" id="nav_${k}">${p.t}</a>`;
-  });
-  $('#nav').innerHTML = h;
+  $('#nav').innerHTML = '<input class="find" id="find" type="search" placeholder="找功能，例：撤回" aria-label="找功能" autocomplete="off"><div id="navL"></div>';
+  drawNav('');
+  $('#find').oninput = () => drawNav($('#find').value);
+  $('#find').onkeydown = e => { const a = $('#navL a'); if (e.key === 'Enter' && a && $('#find').value.trim()) { $('#find').blur(); a.click(); } };
   $('#who').textContent = S.user.name + (S.user.admin ? '（管理員）' : '');
+  // 手機底部：沒有權限的不放，改放這個人用得到的
+  const T = ['io', 'refill', 'swap'].filter(k => pOk(k)); ['sell', 'matrix', 'nearR', 'nearA'].forEach(k => { if (T.length < 3) T.push(k); });
+  if (T.indexOf('refill') >= 0) { T.splice(T.indexOf('refill'), 1); T.splice(1, 0, 'refill'); } // 補入房放正中間
+  $$('#tabs a[data-tab]').forEach((a, i) => { const k = i ? T[i - 1] : 'home'; a.dataset.go = a.dataset.tab = k; a.innerHTML = ico(PAGES[k].i) + pName(k); });
 }
-function go(k, arg){
-  const p = PAGES[k]; if (!p || !can(p.p)) return;
+function drawNav(q){
+  q = String(q || '').trim().toLowerCase();
+  const ks = Object.keys(PAGES).filter(k => pOk(k));
+  if (q) {
+    const hit = ks.filter(k => { const p = PAGES[k]; return q.split(/\s+/).every(w => wn([p.t, p.s, p.d, p.k].join(' ')).toLowerCase().indexOf(w) >= 0); });
+    $('#navL').innerHTML = (q === '撤回' ? '<div class="none">到當初登記的那一頁，最下面「最近的登記」按「撤回」。</div>' : '') + (hit.length ? `<div class="gr list">${hit.map(navA).join('')}</div>` : '<div class="none">找不到這個功能，換個說法試試，例：補房、效期、密碼。</div>');
+    return;
+  }
+  const G = []; ks.forEach(k => { const g = PAGES[k].g; if (!G.length || G[G.length - 1].g !== g) G.push({g, ks: []}); G[G.length - 1].ks.push(k); });
+  $('#navL').innerHTML = G.map(x => (x.g ? `<div class="g">${x.g}</div>` : '') + `<div class="gr${x.g ? '' : ' top'}">${x.ks.map(navA).join('')}</div>`).join('');
+}
+function navOpen(on){ const n = $('#nav'); if (on && $('#find') && $('#find').value) { $('#find').value = ''; drawNav(''); } if (on) n.scrollTop = 0; n.classList.toggle('open', on); $('#tabMenu').classList.toggle('on', on); $$('#tabs a[data-tab]').forEach(a => a.classList.toggle('on', !on && a.dataset.tab === S.page)); }
+function go(k, arg, back){
+  const p = PAGES[k]; if (!p || !pOk(k)) return;
+  // 每換一頁留一筆，手機的返回鍵才會回上一頁，不會直接離開系統
+  const st = {k, arg: typeof arg === 'string' ? arg : ''};
+  if (!back) { try { if (!S.page) { history.replaceState({root: 1}, ''); history.pushState(st, ''); } else if (S.page === k && (typeof S.arg === 'string' ? S.arg : '') === st.arg) history.replaceState(st, ''); else history.pushState(st, ''); } catch (e) {} }
   S.page = k;
   $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.go === k));
-  $$('#tabs a[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === k));
-  $('#nav').classList.remove('open');
+  navOpen(false);
   S.arg = arg;
-  V().innerHTML = `<h2>${p.t}</h2><div id="pg"></div><div id="recent"></div>`;
+  V().innerHTML = `<h2>${k === 'home' ? '要做什麼？' : p.t}</h2><div id="pg"></div><div id="recent"></div>`;
   window.scrollTo(0, 0);
   run(() => Promise.resolve(p.fn(arg)));
   if (RECENT_CODES[k]) loadRecent().catch(() => {});
 }
+/** 這一頁填了幾項還沒送出（盤點會自動保留，不算） */
+function unsent(){
+  if (['io', 'refill', 'swap', 'sell', 'sale', 'dmg', 'po'].indexOf(S.page) < 0) return 0;
+  if ($('#bin')) return $$('#bin .rl').filter(x => x.value.trim()).length || ($('#rooms') && $('#rooms').value.trim() ? 1 : 0);
+  return $$('#view tbody tr').filter(tr => $$('input.q, input.oq, input.iq', tr).some(i => +i.value > 0)).length;
+}
+/** 要離開或換房之前先問，true = 可以離開 */
+async function leave(where){
+  const n = unsent(); if (!n) return true;
+  return await modal('還沒送出', `<p>${where ? '<b>' + esc(where) + '</b>' : '這一頁'}填了 <b>${n}</b> 項，還沒送出。現在離開，填的數量會清掉。</p>`, [{t:'留下來', cls:'pri', v:false}, {t:'不要了', v:true}]);
+}
+const roomNow = () => { const s = $('#room'); return s && s.dataset.cur ? s.dataset.cur + ' 房' : ''; };
+window.addEventListener('popstate', async e => {
+  if (!S.page || document.body.classList.contains('nologin')) return;
+  const stay = () => history.pushState({k: S.page, arg: typeof S.arg === 'string' ? S.arg : ''}, '');
+  if ($('#modal').style.display === 'flex') { stay(); const b = $('#modal .mf button'); if (b) b.click(); return; }
+  if ($('#nav').classList.contains('open')) { stay(); navOpen(false); return; }
+  if (unsent() && !S.force) { stay(); if (await leave(roomNow())) { S.force = true; history.back(); } return; }
+  S.force = false;
+  if (!(e.state && e.state.k) && S.page === 'home') { // 已經在首頁：提醒一次，再按才離開
+    toast('再按一次返回鍵就會離開系統');
+    setTimeout(() => { if (S.page === 'home' && !(history.state && history.state.k)) stay(); }, 2500); return;
+  }
+  const t = e.state && PAGES[e.state.k] ? e.state : {k: 'home', arg: ''};
+  go(t.k, t.arg, true);
+});
 const P = () => $('#asub') || $('#pg');
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]');
-  if (g) { e.preventDefault(); go(g.dataset.go, g.dataset.arg); }
+  if (g) { e.preventDefault(); const k = g.dataset.go, a = g.dataset.arg; leave(roomNow()).then(ok => { if (ok) go(k, a); }); }
 });
-$('#mbtn').onclick = () => $('#nav').classList.toggle('open');
-$('#tabMenu').onclick = () => $('#nav').classList.toggle('open');
+// 直接打房號：打完整個房號就自動選好
+document.addEventListener('input', e => {
+  const i = e.target; if (!i.classList || !i.classList.contains('rpi')) return;
+  const s = i.parentNode.querySelector('select'), v = i.value.trim(), O = $$('option', s).map(o => o.value).filter(Boolean);
+  i.style.color = v && !O.some(o => o.indexOf(v) === 0) ? 'var(--red)' : '';
+  if (O.indexOf(v) < 0 || O.some(o => o !== v && o.indexOf(v) === 0)) return;
+  i.value = ''; i.blur(); s.value = v; s.dispatchEvent(new Event('change', {bubbles: true}));
+});
+document.addEventListener('change', e => {
+  const i = e.target; if (!i.classList || !i.classList.contains('rpi') || !i.value.trim()) return;
+  const s = i.parentNode.querySelector('select'), v = i.value.trim(); i.value = ''; i.style.color = '';
+  if ($$('option', s).some(o => o.value === v)) { s.value = v; s.dispatchEvent(new Event('change', {bubbles: true})); } else toast('找不到房號 ' + v);
+});
+$('#mbtn').onclick = $('#tabMenu').onclick = () => navOpen(!$('#nav').classList.contains('open'));
 // 深色／淺色切換（每台裝置各自記住；沒設定時跟著系統）
 const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>';
 const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>';
@@ -556,7 +705,7 @@ const paintDate = () => { const d = new Date(Date.now() + 288e5); $('#hdate').te
 paintDate();
 /* 頁面開過夜：換日後自動更新日期。正在填資料的頁面只提醒，不會把填到一半的清掉 */
 const tpeDay = () => new Date(Date.now() + 288e5).toISOString().slice(0, 10);
-const FORM_PAGES = ['io', 'refill', 'swap', 'sell', 'sale', 'dmg', 'adj', 'decl', 'admin', 'me', 'post'];
+const FORM_PAGES = ['po', 'io', 'refill', 'swap', 'sell', 'sale', 'dmg', 'adj', 'decl', 'admin', 'me', 'post'];
 async function checkDay(){
   if (!S.user || busy || S.dayBusy || tpeDay() === S.lastDay) return;
   S.dayBusy = true;
@@ -569,7 +718,13 @@ async function checkDay(){
 }
 /* ---------- 更新說明：每次更新在 NEWS 最前面加一段（id 用日期），每個帳號在每台裝置只跳一次、只跳沒看過的 ----------
    p：有這個權限的人才看得到（同選單）；沒有 p 就是大家都看得到 */
-const NEWS = [{id: '2027-01-02', day: '1/2', list: [
+const NEWS = [{id: '2027-01-02b', day: '1/2', list: [
+  {t: '首頁改成大圖示，寫明什麼時候用', d: '也可以直接打房號，選要補房、銷售還是看效期。'},
+  {t: '選單改成圖示，可以搜尋', d: '打「撤回」「效期」「密碼」就找得到。'},
+  {t: '填好沒送出，換房或離開會先問', d: '手機的返回鍵會回上一頁，不會直接離開系統。', p: ['補入房', '即期更換', '出庫', '進貨']},
+  {p: '補入房', t: '補入房一個品項一列', d: '手機不用一直往下滑，房號可以直接打。'},
+  {p: '盤點調整', t: '盤點看得到今天哪個倉庫還沒盤', d: '全部相符也要送出，才算今天盤過。'}
+]}, {id: '2027-01-02', day: '1/2', list: [
   {p: '報表', t: '入帳核對只看有沒有入帳', d: '不再比金額，拿掉「金額不足」。客人帳上有就算有入帳。'}
 ]}, {id: '2026-12-30', day: '12/30', list: [
   {p: '報表', t: '入帳核對會認 Lost Posting', d: '自動讀說明欄的房號，獨立列一區，不再算成漏入帳；有沒有沖掉也會寫。'}
@@ -601,7 +756,7 @@ async function checkVer(){
     const b = document.createElement('div'); b.id = 'newver'; b.className = 'noprint';
     b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;background:var(--pri);color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:520px;margin:0 auto';
     b.innerHTML = '<span>系統有新版，填完手上這筆再更新。</span><button class="btn sm" style="flex:none">更新</button>';
-    b.querySelector('button').onclick = () => location.replace(location.pathname + '?v=' + encodeURIComponent(v));
+    b.querySelector('button').onclick = async () => { if (!await leave(roomNow())) return; location.replace(location.pathname + '?v=' + encodeURIComponent(v)); };
     document.body.appendChild(b);
   } catch (e) {}
 }
@@ -656,22 +811,31 @@ async function pHome(first){
   const fl = d.floors;
   // 庫存
   const sMax = Math.max(1, ...d.stock.map(x => x.a + x.b));
-  const qa = [['io', '', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"></path></svg>', '出入庫'], ['refill', '', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>', '補入房'], ['sell', '', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"></path></svg>', '銷售'], ['swap', 'BULK', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"></path></svg>', '即期更換'], ['matrix', '', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M10 4v16"></path></svg>', '房間效期']].filter(x => can(PAGES[x[0]].p));
-  const rf = qa.findIndex(x => x[0] === 'refill'); if (rf >= 0) { const x = qa.splice(rf, 1)[0]; qa.splice(qa.length >> 1, 0, x); } // 補入房放正中間
+  const DO = ['sell', 'refill', 'swap', 'io', 'dmg', 'matrix'].filter(k => pOk(k)); // 補入房在第一排正中間
+  ['nearR', 'nearA', 'stock', 'daily'].forEach(k => { if (DO.length % 3 && pOk(k)) DO.push(k); });
+  const low = d.stock.filter(x => x.low), todo = [];
+  if (rooms.length) todo.push([rooms.length, `間房有品項剩不到 ${d.near} 天，要更換`, canSwap ? 'swap' : 'nearR', canSwap ? 'BULK' : '', 'var(--st-r)']);
+  if (d.expired) todo.push([d.expired, '個已經過期，要登記過期', 'matrix', '', 'var(--red)']);
+  if (d.pendingQty && can('申報')) todo.push([d.pendingQty, '個破損／過期還沒申報', 'decl', '', 'var(--yel)']);
+  if (low.length && can('報表')) todo.push([low.length, '個品項低於安全庫存：' + low.slice(0, 3).map(x => esc(IT(x.id).zh)).join('、') + (low.length > 3 ? '…' : ''), 'reorder', '', 'var(--yel)']);
+  const late = d.poLate || [];
+  if (late.length && pOk('po')) todo.push([late.length, '個品項過了預計到貨日還沒到：' + late.slice(0, 3).map(x => esc(IT(x[0]).zh)).join('、') + (late.length > 3 ? '…' : ''), 'po', '', 'var(--yel)']);
+  let more = innerWidth > 820; try { const m = localStorage.getItem('minibar_more'); if (m) more = m === '1'; } catch (e) {}
   const ub = d.usage && d.usage.pct >= 70 ? `<div class="card" style="border:1.5px solid var(--red);background:var(--redbg);color:var(--red)" data-go="admin" data-arg="settings"><b>資料庫用量提醒：今天已用 ${d.usage.pct}%</b><div style="font-size:13px;margin-top:4px">讀取 ${d.usage.r.toLocaleString()} / ${d.usage.quota.r.toLocaleString()} 列・寫入 ${d.usage.w.toLocaleString()} / ${d.usage.quota.w.toLocaleString()} 列・請求 ${d.usage.n.toLocaleString()} 次。超過 100% 系統會暫停到早上 8 點（只有管理員看得到這則提醒）。</div></div>` : '';
   const hc = (d.health || []).length ? `<div class="card" style="border:1.5px solid var(--red);background:var(--redbg);color:var(--red)"><b>通知和備份需要處理</b><ul style="margin:6px 0 0;padding-left:20px;font-size:13px">${d.health.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div style="font-size:12px;margin-top:4px">只有管理員看得到這則提醒。</div></div>` : '';
   P().innerHTML = ub + hc + `
-  ${S.user.perms['出庫'] ? `<button class="cta" data-go="io" data-arg="FILLB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>B倉補足到標準量</button>` : ''}
-  <div class="qa" style="grid-template-columns:repeat(${qa.length},1fr)">${qa.map(x => `<a data-go="${x[0]}" ${x[1] ? `data-arg="${x[1]}"` : ''}><span>${x[2]}</span>${x[3]}</a>`).join('')}</div>
+  <div class="qa big">${DO.map(k => `<a data-go="${k}" ${k === 'swap' ? 'data-arg="BULK"' : ''}><span class="tone-${PAGES[k].c}">${ico(PAGES[k].i)}</span>${pName(k)}<small>${(PAGES[k].d || '').split('、').slice(0, k === 'io' ? 3 : 2).join('、')}</small></a>`).join('')}</div>
+  <div class="card"><div class="hq"><b>找房間</b><input id="hq" inputmode="numeric" autocomplete="off" aria-label="找房間" placeholder="打房號，例 ${esc((roomsOn()[0] || {room: '1301'}).room)}"></div><div id="hqb"></div></div>
+  ${S.user.perms['出庫'] ? `<button class="cta sub" data-go="io" data-arg="FILLB">${ico('M12 19V5M5 12l7-7 7 7')}B倉補足到標準量</button>` : ''}
+  <div class="card todo"><div class="sec" style="margin:0 0 4px">今天要處理的</div>${todo.length ? todo.map(x => `<a data-go="${x[2]}" ${x[3] ? `data-arg="${x[3]}"` : ''}><b style="color:${x[4]}">${x[0]}</b><span>${x[1]}</span><i>›</i></a>`).join('') : '<p class="muted" style="margin:4px 0 0">目前沒有要處理的</p>'}</div>
+  <div class="card" id="sumBox"></div>
+  <details id="hmore" ${more ? 'open' : ''}><summary>庫存和效期圖表</summary>
   <div class="kpis">
-    <div class="kpi r" ${canSwap ? 'data-go="swap" data-arg="BULK" style="cursor:pointer"' : ''}><div class="l"><i></i>需更換房間（≤${d.near}天）</div><div class="v">${rooms.length}<small>間</small></div></div>
     <div class="kpi"><div class="l"><i></i>今日補入房</div><div class="v">${d.todayRefill}<small>個</small></div></div>
     <div class="kpi s"><div class="l"><i></i>今日即期更換</div><div class="v">${d.todaySwap}<small>個</small></div></div>
-    <div class="kpi y" ${S.user.perms['申報'] ? 'data-go="decl" style="cursor:pointer"' : ''}><div class="l"><i></i>破損/過期待申報</div><div class="v">${d.pendingQty}<small>個</small></div></div>
     <div class="kpi y"><div class="l"><i></i>全館 ≤${d.notify} 天</div><div class="v">${d.near90Qty}<small>個</small></div></div>
     <div class="kpi x"><div class="l"><i></i>已過期</div><div class="v">${d.expired}<small>個</small></div></div>
   </div>
-  <div class="card" id="sumBox"></div>
   <div class="dash">
     <div class="card"><div class="sec" style="margin-top:0">全館效期分布（數量）</div>
       <div class="stack">${bk.filter(x => x.v).map(x => `<div style="width:${x.v / bkTot * 100}%;background:${x.c}" title="${x.l}：${x.v}"></div>`).join('') || '<div style="width:100%;background:var(--track)"></div>'}</div>
@@ -699,7 +863,18 @@ async function pHome(first){
     <div class="card"><div class="sec" style="margin-top:0">A倉 / B倉 ${d.near} 天內到期</div>
       ${d.nearAB.length ? sumTable(['位置', '品項', '效期', '剩餘', '數量'], d.nearAB.map(l => [locName(l.loc), IT(l.itemId).zh, l.exp, l.days < 0 ? '已過期' : l.days + '天', l.qty]), 4) : '<p class="muted">沒有</p>'}
     </div>
-  </div>`;
+  </div></details>`;
+  if (can('盤點調整')) countDays().then(m => { // 每天盤點：還沒盤的倉庫列出來
+    const no = ['A', 'B'].filter(l => !(m[S.today] || {})[l]), box = $('.todo'); if (!no.length || !box) return;
+    const e = $('p.muted', box); if (e) e.remove();
+    $('.sec', box).insertAdjacentHTML('afterend', `<a data-go="adj" data-arg="${no[0]}"><b style="color:var(--pri)">${no.length}</b><span>個倉庫今天還沒盤點：${no.map(l => esc(locName(l))).join('、')}</span><i>›</i></a>`);
+  }).catch(() => {});
+  $('#hmore').ontoggle = () => { try { localStorage.setItem('minibar_more', $('#hmore').open ? '1' : '0'); } catch (e) {} };
+  $('#hq').oninput = () => {
+    const v = $('#hq').value.trim(), R = roomsOn().map(r => r.room), hit = R.indexOf(v) >= 0;
+    $('#hqb').innerHTML = !v ? '' : hit ? `<div class="hqb">${['refill', 'sell', 'swap', 'matrix'].filter(k => pOk(k)).map((k, i) => `<button class="btn ${i ? '' : 'pri'}" data-go="${k}" data-arg="${esc(v)}">${k === 'matrix' ? '看效期' : pName(k)}</button>`).join('')}</div>`
+      : R.some(x => x.indexOf(v) === 0) ? '' : `<p class="hint" style="color:var(--red)">找不到 ${esc(v)} 房，可能打錯或已停用</p>`;
+  };
   daySum(S.sumDay || S.today);
   if (first === true && rooms.length) {
     await S.gate; // 更新說明先看完，再提醒即期品
@@ -718,7 +893,7 @@ function pIO(op){
   const ops = ['進貨', '轉入', '轉出', '出庫', '退回'].filter(o => S.user.perms[o === '退回' ? '出庫' : o]);
   if (ops.indexOf(op) < 0) op = ops[0];
   P().innerHTML = `<div class="seg">${ops.map(o => `<button data-op="${o}" class="${o === op ? 'on' : ''}">${o}</button>`).join('')}</div><div id="sub"></div>`;
-  $$('.seg button', P()).forEach(b => b.onclick = () => pIO(b.dataset.op));
+  $$('.seg button', P()).forEach(b => b.onclick = async () => { if (await leave()) pIO(b.dataset.op); });
   if (auto && op === '出庫') $('#sub').dataset.autofill = '1';
   (op === '進貨' || op === '轉入' ? pInbound : pOut)(op, $('#sub'));
 }
@@ -731,7 +906,7 @@ function pInbound(op, H){
     ${op === '轉入' ? `<label>轉入單位<select id="unit"><option value="">— 選擇 —</option>${units.map(u => `<option>${esc(u)}</option>`).join('')}</select></label>`
       : '<label>供應商 / 來源<input id="sup" placeholder="選填"></label>'}
     <label style="flex:1;min-width:180px">備註<input id="note" placeholder="選填"></label></div>
-    <p class="hint">一律入 A 倉。數量為 0 的品項不會送出；同品項有不同效期請按「＋」再加一批。</p></div>
+    <div id="poIn"></div><p class="hint">一律入 A 倉。數量為 0 的品項不會送出；同品項有不同效期請按「＋」再加一批。</p></div>
     <div class="tw"><table class="t cards" id="tb"><thead><tr><th>品項</th><th>有效期限</th><th>數量</th><th></th></tr></thead><tbody></tbody></table></div>
     <div class="bar"><button class="btn" id="clr">全部歸 0</button><button class="btn pri" id="go">送出${op}</button></div>`;
   const tb = $('#tb tbody');
@@ -744,6 +919,16 @@ function pInbound(op, H){
     else { $('.add', tr).onclick = () => { let last = tr; while (last.nextElementSibling && last.nextElementSibling.dataset.item === i.id) last = last.nextElementSibling; addRow(i, last); }; tb.appendChild(tr); }
   };
   itemsOn().forEach(i => addRow(i));
+  const poId = S.poIn || ''; S.poIn = '';
+  if (op === '進貨' && pOk('po')) call('apiPo').then(r => {
+    const po = r.open.filter(x => !x.closed && x.got < x.qty), mine = poId ? po.filter(x => x.id === poId) : po, sum = {};
+    if (!mine.length || !$('#poIn')) return;
+    mine.forEach(x => sum[x.itemId] = (sum[x.itemId] || 0) + x.qty - x.got);
+    $('#poIn').innerHTML = `<div style="background:var(--tealbg);border-radius:12px;padding:10px 12px;margin-top:10px"><b>叫貨中，還沒到：</b>${Object.keys(sum).map(id => esc(IT(id).zh) + ' ' + sum[id]).join('、')}
+      <div class="row" style="margin-top:8px;align-items:center"><button class="btn sm" id="poFill" type="button">帶入這些數量</button><label class="ck"><input type="checkbox" id="poOn" checked>到貨數量從叫貨中扣掉</label></div></div>`;
+    $('#poFill').onclick = () => { Object.keys(sum).forEach(id => { const tr = $(`tr[data-item="${id}"]`, tb); if (tr) $('.q', tr).value = sum[id]; }); markQty(); toast('已帶入，請填有效期限，數量改成實際到的'); };
+    if (poId) $('#poFill').click();
+  }).catch(() => {});
   $('#clr').onclick = () => $$('.q', tb).forEach(x => x.value = 0);
   $('#go').onclick = () => run(async () => {
     const lines = [];
@@ -756,10 +941,11 @@ function pInbound(op, H){
     if (!lines.length) throw new Error('沒有輸入任何數量');
     const unit = op === '轉入' ? $('#unit').value : '';
     if (op === '轉入' && !unit) throw new Error('請選擇轉入單位');
-    const ok = await confirmBox('確認' + op, `<p>入庫位置：<b>A倉</b>${unit ? '　來源單位：<b>' + esc(unit) + '</b>' : ''}</p>` +
+    const po = op === '進貨' && $('#poOn') && $('#poOn').checked ? poId || '*' : '';
+    const ok = await confirmBox('確認' + op, `<p>入庫位置：<b>A倉</b>${unit ? '　來源單位：<b>' + esc(unit) + '</b>' : ''}</p>${po ? '<p class="hint">到貨的數量會從「叫貨中」扣掉。</p>' : ''}` +
       sumTable(['品項', '效期', '數量'], lines.map(l => [IT(l.itemId).zh, fx(l.exp), l.qty]), 2) + expNote(lines.map(l => ({n: IT(l.itemId).zh, exp: l.exp}))));
     if (!ok) return;
-    const r = await call('apiSubmit', {op, lines, unit, supplier: op === '進貨' ? $('#sup').value : '', note: $('#note').value});
+    const r = await call('apiSubmit', Object.assign({op, lines, unit, supplier: op === '進貨' ? $('#sup').value : '', note: $('#note').value}, po ? {po} : {}));
     toast(op + '完成（單號 ' + r.doc + '）');
     pIO(op);
   });
@@ -803,15 +989,15 @@ function pOut(op, H, room){
     Object.keys(lotsBy).forEach(id => { if (ids.indexOf(id) < 0) ids.push(id); });
     const only = $('#only').checked;
     const rows = ids.filter(id => !only || lotsBy[id]).map(id => rowHtml(id, false)).join('');
-    $('#list').innerHTML = `<div class="tw"><table class="t cards" id="tb"><thead><tr><th>品項</th><th>${esc(locName(src))} 批次（效期 × 現有量）</th><th>數量</th><th></th></tr></thead><tbody>${rows ||
+    $('#list').innerHTML = `<div class="tw"><table class="t cards slim" id="tb"><thead><tr><th>品項</th><th>${esc(locName(src))} 批次（效期 × 現有量）</th><th>數量</th><th></th></tr></thead><tbody>${rows ||
       '<tr><td colspan="4" class="muted">此位置沒有可用庫存</td></tr>'}</tbody></table></div>`;
   }
   function rowHtml(id, extra){
     const all = lotsBy[id] || [], L = block ? usable(all) : all;
     return `<tr data-item="${esc(id)}" class="${all.length ? '' : 'dis'}"><td>${extra ? '<span class="muted">↳ 另一批</span>' : iname(IT(id))}</td>
-      <td>${L.length ? `<select class="lot">${L.map((l, k) => lotOpt(l, k === 0)).join('')}</select>${block ? expTag(all) : ''}` : noLot(all, '無庫存')}</td>
-      <td>${L.length ? '<input type="number" class="q" min="0" step="1" value="0" inputmode="numeric">' : ''}</td>
-      <td>${L.length > 1 ? (extra ? '<button class="btn sm del">－</button>' : '<button class="btn sm add">＋</button>') : ''}</td></tr>`;
+      <td>${L.length ? lotSel(L, all, block) : noLot(all, '無庫存')}</td>
+      <td class="qc">${L.length ? '<input type="number" class="q" min="0" step="1" value="0" inputmode="numeric">' : ''}</td>
+      <td class="ac">${L.length > 1 ? (extra ? '<button class="btn sm del">－ 移除這批</button>' : '<button class="btn sm add">＋ 另一批</button>') : ''}</td></tr>`;
   }
   H.addEventListener('click', e => {
     const tr = e.target.closest('tr');
@@ -819,7 +1005,15 @@ function pOut(op, H, room){
     if (e.target.classList.contains('del')) tr.remove();
   });
   const reload = () => run(load);
-  $('#only').onchange = reload;
+  $('#only').onchange = () => run(async () => { // 切換顯示時，已經填的數量留著
+    const K = $$('#list tbody tr').map(tr => $('.q', tr) && +$('.q', tr).value > 0 ? [tr.dataset.item, $('.lot', tr).value, $('.q', tr).value] : null).filter(Boolean);
+    await load();
+    K.forEach(k => { let tr = $$(`#list tbody tr[data-item="${k[0]}"]`).find(x => $('.q', x) && !(+$('.q', x).value > 0)); if (!tr) { const L = $$(`#list tbody tr[data-item="${k[0]}"]`); if (!L.length) return; L[L.length - 1].insertAdjacentHTML('afterend', rowHtml(k[0], true)); tr = L[L.length - 1].nextElementSibling; }
+      $('.lot', tr).value = k[1]; if ($('.lot', tr).selectedIndex < 0) $('.lot', tr).selectedIndex = 0; else $('.q', tr).value = k[2]; });
+    markQty();
+  });
+  // 換來源會換一批庫存，填到一半先問
+  const srcGuard = fn => { const els = ['#src', '#sRoom'].map(q => $(q)).filter(Boolean); els.forEach(el => el.dataset.cur = el.value); return async () => { if (!await leave()) { els.forEach(el => el.value = el.dataset.cur); return; } els.forEach(el => el.dataset.cur = el.value); fn(); }; };
   if (op === '出庫') {
     $('#dest').onchange = () => { const r = $('#dest').value === 'R'; $('#dRoomL').style.display = r ? '' : 'none'; $('#fillB').style.display = r ? 'none' : ''; };
     // 依各品項「B倉標準量」算出缺多少，從 A 倉先進先出帶入
@@ -850,8 +1044,8 @@ function pOut(op, H, room){
       await alertBox((filled.length ? '已帶入：' + filled.join('、') : '沒有可帶入的品項') + (short.length ? '\n\nA 倉不足：' + short.join('、') : '') + '\n\n請確認數量後按「送出出庫」。', 'B倉補足');
     });
   }
-  if (op === '破損過期' || op === '退回') { $('#src').onchange = () => { $('#sRoomL').style.display = $('#src').value === 'R' ? '' : 'none'; reload(); }; $('#sRoom').onchange = reload; }
-  if (op === '銷售') { if ($('#toRf')) $('#toRf').onclick = () => go('refill', $('#tRoom').value); $('#src').onchange = reload; $('#to').onchange = () => { $('#tRoomL').style.display = $('#to').value === 'R' ? '' : 'none'; }; }
+  if (op === '破損過期' || op === '退回') { $('#src').onchange = $('#sRoom').onchange = srcGuard(() => { $('#sRoomL').style.display = $('#src').value === 'R' ? '' : 'none'; reload(); }); }
+  if (op === '銷售') { if ($('#toRf')) $('#toRf').onclick = () => go('refill', $('#tRoom').value); $('#src').onchange = srcGuard(reload); $('#to').onchange = () => { $('#tRoomL').style.display = $('#to').value === 'R' ? '' : 'none'; }; }
   $('#clr').onclick = () => $$('#list .q').forEach(x => x.value = 0);
   $('#go').onclick = () => run(async () => {
     const lines = [], used = {}, show = [], usedLots = [];
@@ -900,16 +1094,32 @@ function pOut(op, H, room){
 }
 
 /* ================= 盤點調整 ================= */
-function pAdjust(){
-  const reasons = ['盤點差異', '遺失', '登記錯誤', '其他'];
-  P().innerHTML = `<div class="card"><div class="row">
-    <label>盤點位置<select id="src"><option value="A">A倉</option><option value="B">B倉</option><option value="R">房間</option></select></label>
+/** 最近 7 天每個倉庫盤了沒：從盤點單算出來（撤回的不算） */
+async function countDays(){
+  const d0 = addDay(S.today, -6), m = {}; let before = 0;
+  for (let i = 0; i < 6; i++) {
+    const r = await call('apiRecentDocs', {codes: ['AD'], before});
+    r.rows.forEach(x => {
+      const day = x.time.slice(0, 10), l = x.from.concat(x.to).find(y => y === 'A' || y === 'B'); if (x.undone || day < d0 || !l) return;
+      const o = (m[day] = m[day] || {})[l] = (m[day] || {})[l] || {n: 0, at: x.time.slice(11, 16), user: x.user, diff: 0}; // 一天盤兩次，列最後一次
+      if (!o.n) o.diff = x.types[0] === '盤點無差異' ? 0 : x.items.length; o.n++;
+    });
+    if (!r.more || !r.rows.length || r.rows[r.rows.length - 1].time.slice(0, 10) < d0) break; before = r.before;
+  }
+  return m;
+}
+const addDay = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+function pAdjust(arg){
+  const reasons = ['每日盤點', '盤點差異', '遺失', '登記錯誤', '其他'];
+  P().innerHTML = `<div class="card" id="cntBox"><div class="sec" style="margin:0 0 8px">今天盤了嗎？</div><div class="cnt">${['A', 'B'].map(l => `<button data-l="${l}"><b>${esc(locName(l))}</b><small>　</small></button>`).join('')}</div><div id="cntDays"></div></div>
+    <div class="card"><div class="row">
+    <label>盤點位置<select id="src"><option value="A">A倉</option><option value="B" ${arg === 'B' ? 'selected' : ''}>B倉</option><option value="R">房間</option></select></label>
     <label id="sRoomL" style="display:none">房號${roomSel('sRoom')}</label>
     <label>原因<select id="rs">${reasons.map(r => `<option>${r}</option>`).join('')}</select></label>
     <label style="flex:1;min-width:180px">說明<input id="rt" placeholder="選「其他」時必填"></label></div>
-    <p class="hint">「實盤數量」預設帶入系統數量，只要修改有差異的批次。實際有、系統沒有的批次，請用「＋ 新增未登錄批次」。填到一半會自動存在這台裝置，離開再回來會帶回。送出後系統數量改成實盤數，差異會記錄在異動明細（盤點增加／盤點減少）。</p></div>
+    <p class="hint">已經帶入系統數量，和實際不一樣的才改。送出後，系統數量就改成你填的。全部相符也要送出，才算今天盤過。填到一半會自動留著。</p></div>
     <div id="list"></div>
-    <div class="card"><div class="sec" style="margin-top:0">新增未登錄批次</div><div class="tw"><table class="t" id="ta"><thead><tr><th>品項</th><th>有效期限</th><th>狀態</th><th>數量</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="card"><div class="sec" style="margin-top:0">實際有、系統沒有的</div><div class="tw"><table class="t" id="ta"><thead><tr><th>品項</th><th>有效期限</th><th>狀態</th><th>數量</th><th></th></tr></thead><tbody></tbody></table></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="addr">＋ 新增未登錄批次</button></div></div>
     <div class="bar"><button class="btn" id="rst">全部恢復系統數量</button><button class="btn pri" id="go">送出盤點</button></div>`;
   const loc = () => $('#src').value === 'R' ? $('#sRoom').value : $('#src').value;
@@ -946,9 +1156,9 @@ function pAdjust(){
         ${nc ? `<div style="font-size:13px;margin-top:4px;color:var(--red)">有 ${nc} 項在盤點期間被別人登記過，已標出來，請只重盤這幾項，其他照原本填的保留。</div>` : ''}
         ${gone.length ? `<div style="font-size:13px;margin-top:4px;color:var(--red)">有 ${gone.length} 批在系統裡已經用完，不用再填。</div>` : ''}
         <button class="btn sm" id="drop" style="margin-top:8px">清掉，重新盤</button></div>` : '') +
-      (lots.length ? `<div class="tw"><table class="t cards" id="tb"><thead><tr><th>品項</th><th>效期</th><th>狀態</th><th class="n">系統數量</th><th>實盤數量</th><th>差異</th></tr></thead><tbody>` +
-      lots.map(x => `<tr data-id="${esc(x.id)}" data-sys="${x.qty}"${chg[x.id] ? ' style="background:var(--redbg)"' : ''}><td>${iname(IT(x.itemId))}${chg[x.id] ? `<div style="color:var(--red);font-size:13px">系統從 ${chg[x.id].sys} 變成 ${x.qty}，你剛才填 ${esc(chg[x.id].v)}</div>` : ''}</td><td>${esc(fx(x.exp))} ${x.exp === NOEXP ? '' : dtag(x.days)}</td><td>${esc(x.status)}</td><td class="n">${x.qty}</td>
-        <td><input type="number" class="q" min="0" step="1" value="${fill[x.id] !== undefined ? esc(fill[x.id]) : x.qty}" inputmode="numeric" ${chg[x.id] ? 'placeholder="重盤"' : ''}></td><td class="df"></td></tr>`).join('') + '</tbody></table></div>'
+      (lots.length ? `<div class="tw"><table class="t cards slim adj" id="tb"><thead><tr><th>品項</th><th>效期</th><th>狀態</th><th class="n">系統數量</th><th>實盤數量</th><th>差異</th></tr></thead><tbody>` +
+      lots.map(x => `<tr data-id="${esc(x.id)}" data-sys="${x.qty}"${chg[x.id] ? ' style="background:var(--redbg)"' : ''}><td>${iname(IT(x.itemId))}${chg[x.id] ? `<div style="color:var(--red);font-size:13px">系統從 ${chg[x.id].sys} 變成 ${x.qty}，你剛才填 ${esc(chg[x.id].v)}</div>` : ''}</td><td>${esc(fx(x.exp))} ${x.exp === NOEXP ? '' : dtag(x.days)}</td><td class="${x.status === '正常' ? 'sz' : ''}">${esc(x.status)}</td><td class="n sn">${x.qty}</td>
+        <td class="qc"><input type="number" class="q" min="0" step="1" value="${fill[x.id] !== undefined ? esc(fill[x.id]) : x.qty}" inputmode="numeric" ${chg[x.id] ? 'placeholder="重盤"' : ''}></td><td class="df"></td></tr>`).join('') + '</tbody></table></div>'
       : `<div class="card muted">${esc(locName(l))} 系統目前沒有庫存，可用下方「新增未登錄批次」。</div>`);
     $('#ta tbody').innerHTML = '';
     if (D) { $('#rs').value = D.rs; $('#rt').value = D.rt; D.adds.forEach(a => addRow(a)); }
@@ -958,7 +1168,18 @@ function pAdjust(){
   $('#list').addEventListener('input', e => { const tr = e.target.closest('tr'); if (tr) diffCell(tr); saveDraft(); });
   $('#ta').addEventListener('input', saveDraft); $('#ta').addEventListener('change', saveDraft);
   $('#rs').onchange = saveDraft; $('#rt').oninput = saveDraft;
-  $('#src').onchange = () => { $('#sRoomL').style.display = $('#src').value === 'R' ? '' : 'none'; run(load); };
+  const markLoc = () => $$('#cntBox [data-l]').forEach(b => b.classList.toggle('on', b.dataset.l === $('#src').value));
+  $('#src').onchange = () => { $('#sRoomL').style.display = $('#src').value === 'R' ? '' : 'none'; if (/^(每日盤點|盤點差異)$/.test($('#rs').value)) $('#rs').value = $('#src').value === 'R' ? '盤點差異' : '每日盤點'; markLoc(); run(load); };
+  $$('#cntBox [data-l]').forEach(b => b.onclick = () => { if ($('#src').value === b.dataset.l) return; $('#src').value = b.dataset.l; $('#src').onchange(); });
+  markLoc();
+  const drawDays = () => countDays().then(m => {
+    if (!$('#cntBox')) return;
+    const c = (d, l) => (m[d] || {})[l], t = o => `${o.at} ${esc(o.user)}${o.diff ? '・差 ' + o.diff + ' 項' : '・相符'}${o.n > 1 ? '（盤了 ' + o.n + ' 次）' : ''}`;
+    $$('#cntBox [data-l]').forEach(b => { const o = c(S.today, b.dataset.l); $('small', b).innerHTML = o ? `<span class="ok">✓ 盤好了</span> ${t(o)}` : '<span class="no">今天還沒盤</span>'; });
+    const D = [1, 2, 3, 4, 5, 6].map(n => addDay(S.today, -n)), op = $('#cntDays details') && $('#cntDays details').open;
+    $('#cntDays').innerHTML = `<details ${op ? 'open' : ''} style="margin-top:10px"><summary class="hint" style="cursor:pointer">前 6 天盤了沒</summary>${sumTable(['日期', locName('A'), locName('B')], D.map(d => [d.slice(5).replace('-', '/')].concat(['A', 'B'].map(l => { const o = c(d, l); return o ? '✓ ' + o.at + ' ' + o.user + (o.diff ? '・差 ' + o.diff + ' 項' : '') : '沒盤'; }))))}</details>`;
+  }).catch(() => {});
+  drawDays();
   $('#sRoom').onchange = () => run(load);
   $('#rst').onclick = () => { putDraft(loc(), null); run(load); };
   const addRow = a => {
@@ -989,7 +1210,7 @@ function pAdjust(){
       adds.push({itemId: $('.it', tr).value, exp, qty: q, status: st}); show.push([IT($('.it', tr).value).zh, exp, st, 0, q, '+' + q]);
     });
     if (!lines.length && !adds.length && !lots.length) throw new Error('這裡沒有庫存，也沒有新增批次');
-    const ok = await confirmBox('確認盤點調整', `<p>位置：<b>${esc(locName(l))}</b>　原因：<b>${esc(reason)}</b></p>` +
+    const ok = await confirmBox('確認盤點', `<p>位置：<b>${esc(locName(l))}</b>　原因：<b>${esc(reason)}</b></p>` +
       (show.length ? sumTable(['品項', '效期', '狀態', '系統數量', '實盤數量', '差異'], show) + expNote(adds.map(a => ({n: IT(a.itemId).zh, exp: a.exp}))) : '<p>實盤和系統<b>全部相符</b>。會留一筆「盤點無差異」的紀錄，之後查得到誰在哪天盤過。</p>'));
     if (!ok) return;
     let r;
@@ -1000,8 +1221,8 @@ function pAdjust(){
       await load(); // 有人同時登記：重新抓系統數量，只把有變的標出來
       return alertBox('盤點期間有人登記了其中幾項，這次還沒送出。\n\n有變動的已用紅色標出來，請只重盤那幾項，其他數字都還在。', '有幾項要重盤');
     }
-    putDraft(l, null);
-    toast(show.length ? '盤點調整完成（單號 ' + r.doc + '）' : '已留下盤點紀錄，全部相符');
+    putDraft(l, null); drawDays();
+    toast(show.length ? '盤點完成，數量已調整（單號 ' + r.doc + '）' : '盤點完成，全部相符');
     await load();
   });
   run(load);
@@ -1031,7 +1252,7 @@ function offRoom(room){
 function modeSeg(kind, arg){
   const bulk = arg === 'BULK';
   P().innerHTML = `<div class="seg" id="mseg"><button data-b="0" class="${bulk ? '' : 'on'}">單間</button><button data-b="1" class="${bulk ? 'on' : ''}">批量（多間一起）</button></div><div id="msub"></div>`;
-  $$('#mseg button').forEach(b => b.onclick = () => go(kind, b.dataset.b === '1' ? 'BULK' : ''));
+  $$('#mseg button').forEach(b => b.onclick = async () => { if (await leave(roomNow())) go(kind, b.dataset.b === '1' ? 'BULK' : ''); });
   const H = $('#msub');
   if (kind === 'refill') return bulk ? bulkRefill(H) : refillSingle(arg, H);
   return bulk ? bulkSwap(H) : swapSingle(arg, H);
@@ -1065,7 +1286,7 @@ async function bulkRefill(H){
       $('#ckN').onclick = () => $$('#bin .ck').forEach(c => c.checked = false);
     }
   };
-  $$('#bm button').forEach(b => b.onclick = () => { k = b.dataset.k; $$('#bm button').forEach(x => x.classList.toggle('on', x === b)); renderIn(); });
+  $$('#bm button').forEach(b => b.onclick = async () => { if (!await leave()) return; k = b.dataset.k; $$('#bm button').forEach(x => x.classList.toggle('on', x === b)); renderIn(); });
   const collect = () => {
     const lines = [], bad = [];
     if (k === 'item') {
@@ -1193,7 +1414,7 @@ function refillSingle(room, H){
     <button class="ibtn" id="prev" aria-label="上一間"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
     <button class="ibtn" id="next" aria-label="下一間"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button></div>
     <div class="row" style="margin-top:10px"><label style="flex:1;min-width:160px">備註<input id="note" placeholder="選填"></label></div>
-    <p class="hint">由 B 倉補入房內。批次預設先進先出（最早到期），可自行更換。補入數量即代表客人消耗的數量，系統會同時扣掉房內舊品。</p>
+    <p class="hint">補多少就代表客人用了多少，從 B倉拿，會自動扣掉房內最早到期的舊品。</p>
       <button class="btn" id="toSell" type="button" style="margin-top:8px;width:100%">客人另外多要？登記銷售</button></div>
     <div id="list">${offRoom(room) || '<div class="card muted">請先選擇房號</div>'}</div>
     <div class="bar"><button class="btn" id="all1">全部帶入 1</button><button class="btn" id="clr">全部歸 0</button><button class="btn pri" id="go">送出補入房</button></div>`;
@@ -1205,18 +1426,19 @@ function refillSingle(room, H){
     const src = {}, inRoom = {};
     ctx.srcLots.forEach(l => (src[l.itemId] = src[l.itemId] || []).push(l));
     ctx.roomLots.forEach(l => (inRoom[l.itemId] = inRoom[l.itemId] || []).push(l));
-    $('#list').innerHTML = `<div class="tw"><table class="t cards" id="tb"><thead><tr><th>品項</th><th>房內現有</th><th>B倉批次（效期 × 現有量）</th><th>補入數量</th></tr></thead><tbody>` +
+    $('#list').innerHTML = `<div class="tw"><table class="t cards slim" id="tb"><thead><tr><th>品項</th><th>房內現有</th><th>B倉批次（效期 × 現有量）</th><th>補入數量</th></tr></thead><tbody>` +
       itemsOn().map(i => {
         const all = src[i.id] || [], L = usable(all);
         const cur = (inRoom[i.id] || []).map(l => `${l.exp === NOEXP ? '' : esc(l.exp)} ×${l.qty} ${dtag(l.days)}`).join('<br>') || '<span class="muted">無</span>';
-        return `<tr data-item="${i.id}" class="${all.length ? '' : 'dis'}"><td>${iname(i)}</td><td>${cur}</td>
-          <td>${L.length ? `<select class="lot">${L.map((l, k) => lotOpt(l, k === 0)).join('')}</select>${expTag(all)}` : noLot(all, 'B倉無庫存')}</td>
-          <td>${L.length ? '<input type="number" class="q" min="0" step="1" value="0" inputmode="numeric">' : ''}</td></tr>`;
+        return `<tr data-item="${i.id}" class="${all.length ? '' : 'dis'}"><td>${iname(i)}</td><td class="ir">${cur}</td>
+          <td>${L.length ? lotSel(L, all, true) : noLot(all, 'B倉無庫存')}</td>
+          <td class="qc">${L.length ? '<input type="number" class="q" min="0" step="1" value="0" inputmode="numeric">' : ''}</td></tr>`;
       }).join('') + '</tbody></table></div>';
   }
+  const pick = async () => { const s = $('#room'); if (s.dataset.cur && s.value !== s.dataset.cur && !await leave(roomNow())) { s.value = s.dataset.cur; return; } s.dataset.cur = s.value; return run(load); }; // 換房前，填到一半的先問
   const step = d => { const s = $('#room'); const opts = $$('option', s).filter(o => o.value); let k = opts.findIndex(o => o.value === s.value) + d;
-    if (k < 0) k = 0; if (k >= opts.length) k = opts.length - 1; s.value = opts[k].value; run(load); };
-  $('#room').onchange = () => run(load);
+    if (k < 0) k = 0; if (k >= opts.length) k = opts.length - 1; s.value = opts[k].value; pick(); };
+  $('#room').onchange = pick;
   $('#next').onclick = () => step(1); $('#prev').onclick = () => step(-1);
   $('#toSell').onclick = () => { if ($$('#list .q').some(x => +x.value > 0)) return toast('補入數量還沒送出，請先送出或全部歸 0'); if (!$('#room').value) return toast('請先選擇房號'); go('sell', $('#room').value); };
   $('#all1').onclick = () => { const n = $$('#list .q').length; $$('#list .q').forEach(x => x.value = 1); if (ctx) toast(`已帶入 1：${n} 項（B倉無庫存的品項略過）`); };
@@ -1228,7 +1450,8 @@ function refillSingle(room, H){
       const qi = $('.q', tr); if (!qi) continue;
       const q = intVal(qi); if (!q) continue;
       const lot = ctx.srcLots.find(l => l.id === $('.lot', tr).value);
-      if (q > lot.qty) throw new Error(`B倉庫存不足：${IT(lot.itemId).zh} 效期 ${lot.exp} 只有 ${lot.qty}`);
+      if (q > lot.qty) { const rest = usable(ctx.srcLots).filter(l => l.itemId === lot.itemId && l.id !== lot.id).reduce((a, l) => a + l.qty, 0);
+        throw new Error(rest ? `${IT(lot.itemId).zh} 選的這一批（效期 ${fx(lot.exp)}）只有 ${lot.qty} 個，其他批還有 ${rest} 個。\n請先補 ${lot.qty} 個送出，再補剩下的。` : `B倉庫存不足：${IT(lot.itemId).zh} 只有 ${lot.qty} 個`); }
       lines.push({lotId: lot.id, qty: q}); usedLots.push(lot); show.push([IT(lot.itemId).zh, lot.exp, q]);
     }
     if (!lines.length) throw new Error('沒有輸入任何數量');
@@ -1238,7 +1461,7 @@ function refillSingle(room, H){
     toast(`${ctx.room} 補入完成（單號 ${r.doc}）`);
     await load();
   });
-  if (room && !offRoom(room)) run(load);
+  if (room && !offRoom(room)) pick();
 }
 
 /* ================= 即期更換 ================= */
@@ -1250,11 +1473,12 @@ function swapSingle(room, H){
     <div id="list">${offRoom(room) || '<div class="card muted">請先選擇房號</div>'}</div>
     <div class="bar"><button class="btn" id="auto">帶入 ${S.settings.near} 天內品項</button><button class="btn" id="clr">全部歸 0</button><button class="btn pri" id="go">一鍵出入庫</button></div>`;
   let ctx = null;
+  const pick = async () => { const s = $('#room'); if (s.dataset.cur && s.value !== s.dataset.cur && !await leave(roomNow())) { s.value = s.dataset.cur; return; } s.dataset.cur = s.value; return run(load); }; // 換房前，填到一半的先問
   call('apiLots', {rooms: true, status: ['正常'], maxDays: S.settings.near}).then(L => {
     const rs = Array.from(new Set(L.map(l => l.loc))).sort((a, b) => +a - +b);
     $('#chips').innerHTML = rs.length ? `<div class="hint">需更換的房間（${rs.length}）：</div><div class="chips">` +
       rs.map(r => `<span class="chip" data-room="${esc(r)}">${esc(r)}</span>`).join('') + '</div>' : '';
-    $$('#chips .chip').forEach(c => c.onclick = () => { $('#room').value = c.dataset.room; run(load); });
+    $$('#chips .chip').forEach(c => c.onclick = () => { $('#room').value = c.dataset.room; pick(); });
   }).catch(() => {});
   // 換入新品預設：先進先出，但跳過同樣已在即期範圍內的批次
   const okIdx = L => { const k = L.findIndex(l => l.days > S.settings.near); return k < 0 ? L.findIndex(l => l.days >= 0) : k; };
@@ -1269,12 +1493,16 @@ function swapSingle(room, H){
     $('#list').innerHTML = `<div class="tw"><table class="t cards" id="tb"><thead><tr><th>品項</th><th>房內批次（換出）</th><th>換出</th><th>A倉新品批次（換入）</th><th>換入</th></tr></thead><tbody>` +
       ids.map(id => {
         const rl = R[id] || [], al = A[id] || [];
-        return `<tr data-item="${esc(id)}"><td>${iname(IT(id))}</td>
+        return `<tr data-item="${esc(id)}" class="${rl.some(l => l.days <= S.settings.near) ? '' : 'far'}"><td>${iname(IT(id))}</td>
           <td>${rl.length ? `<select class="olot">${rl.map((l, k) => lotOpt(l, k === 0)).join('')}</select><div>${dtag(rl[0].days)}</div>` : '<span class="muted">房內無</span>'}</td>
           <td>${rl.length ? '<input type="number" class="oq" min="0" step="1" value="0" inputmode="numeric">' : ''}</td>
           <td>${usable(al).length ? `<select class="ilot">${al.map((l, k) => lotOpt(l, k === okIdx(al), true)).join('')}</select>` : noLot(al, 'A倉無庫存')}</td>
           <td>${usable(al).length ? '<input type="number" class="iq" min="0" step="1" value="0" inputmode="numeric">' : ''}</td></tr>`;
-      }).join('') + '</tbody></table></div>';
+      }).join('') + '</tbody></table></div><div style="text-align:center;margin:4px 0 12px"><button class="btn" id="far"></button></div>';
+    const nFar = $$('#tb tr.far').length, nAll = $$('#tb tbody tr').length, B = $('#far');
+    if (nFar === nAll) B.outerHTML = `<p class="hint">這間房沒有剩不到 ${S.settings.near} 天的品項，下面列出全部。</p>`;
+    else if (!nFar) B.remove();
+    else { $('#tb').classList.add('nolist'); B.textContent = `顯示其他 ${nFar} 個還沒到期的品項`; B.onclick = () => { $('#tb').classList.remove('nolist'); B.remove(); }; }
     $$('#tb tbody tr').forEach(tr => {
       const oq = $('.oq', tr), iq = $('.iq', tr), ol = $('.olot', tr);
       if (oq && iq) oq.oninput = () => { if (!iq.dataset.touched) iq.value = oq.value; };
@@ -1282,7 +1510,7 @@ function swapSingle(room, H){
       if (ol) ol.onchange = () => { const l = ctx.roomLots.find(x => x.id === ol.value); ol.nextElementSibling.innerHTML = dtag(l.days); };
     });
   }
-  $('#room').onchange = () => run(load);
+  $('#room').onchange = pick;
   $('#auto').onclick = () => {
     if (!ctx) return;
     let n = 0;
@@ -1317,7 +1545,7 @@ function swapSingle(room, H){
     toast(`${ctx.room} 即期更換完成（單號 ${r.doc}）`);
     await load();
   });
-  if (room && !offRoom(room)) run(load);
+  if (room && !offRoom(room)) pick();
 }
 
 /* ================= A倉即期品 / 房間即期品 ================= */
@@ -1393,7 +1621,8 @@ async function pDecl(){
 async function pMatrix(room){
   const d = await call('apiRoomMatrix', 2);
   if (d.rooms) { d.cells = {}; d.rooms.forEach(x => { const c = d.cells[x[0]] = {}; JSON.parse(x[1]).forEach(y => (c[y[0]] = c[y[0]] || []).push([y[1], y[2]])); }); }
-  const items = itemsOn();
+  const has = {}; Object.values(d.cells).forEach(c => Object.keys(c).forEach(id => has[id] = 1));
+  const items = itemsOn().concat(S.items.filter(i => !i.on && has[i.id]).map(i => Object.assign({}, i, {par: 0, zh: i.zh + '（已停用）'}))); // 已停用但房內還有的也列出來
   const floors = Array.from(new Set(roomsOn().map(r => r.floor))).sort((a, b) => +a - +b);
   P().innerHTML = `<div class="card noprint"><div class="row">
     <label>查詢房號<input id="rq" type="text" inputmode="numeric" placeholder="例：1301" style="width:120px"></label><button class="btn pri" id="rqb">查詢</button>
@@ -1704,24 +1933,63 @@ function pTrend(){
 function pReorder(){
   P().innerHTML = `<div class="card"><div class="row"><label>用量計算期間<select id="dy"><option value="30" selected>近 30 天</option><option value="60">近 60 天</option><option value="90">近 90 天</option></select></label>
     <label>希望備貨天數<input type="number" id="cv" value="30" min="1" step="1" inputmode="numeric" style="width:90px"></label><button class="btn pri" id="q">計算</button></div>
-    <p class="hint">用量 = 補入房 + 即期換入 + 破損補入 + 銷售，已撤回的單不計。<br>可撐天數 = （${esc(locName('A'))}正常品 + ${esc(locName('B'))}）÷ 日均用量。<br>建議進貨量 = 日均用量 × 備貨天數 + 安全庫存 − 現有（${esc(locName('A'))}正常品 + ${esc(locName('B'))}），小於 0 就不用進。</p></div><div id="out"></div>`;
+    <p class="hint">用量 = 補入房 + 即期換入 + 破損補入 + 銷售，已撤回的單不計。<br>可撐天數 = （${esc(locName('A'))}正常品 + ${esc(locName('B'))}）÷ 日均用量。<br>建議進貨量 = 日均用量 × 備貨天數 + 安全庫存 − 現有（${esc(locName('A'))}正常品 + ${esc(locName('B'))}）${pOk('po') ? ' − 叫貨中' : ''}，小於 0 就不用進。</p></div><div id="out"></div>`;
   const q = () => run(async () => {
     const r = await call('apiReorder', {days: +$('#dy').value});
     const cover = Math.max(1, Math.floor(+$('#cv').value || 30)), N = r.real || r.days;
     const L = r.items.map(x => { const use = x.rf + x.sw + x.dm + (x.sa || 0), avg = use / N, have = x.a + x.b;
-      return {x, use, avg, have, left: avg > 0 ? have / avg : Infinity, sug: Math.max(0, Math.ceil(avg * cover + x.safe - have))}; })
+      return {x, use, avg, have, left: avg > 0 ? have / avg : Infinity, po: x.po || 0, sug: Math.max(0, Math.ceil(avg * cover + x.safe - have - (x.po || 0)))}; })
       .sort((a, b) => a.left - b.left);
-    const H = ['品項', '期間用量', '日均', locName('A') + '正常', locName('B'), '可撐天數', '安全庫存', '建議進貨'];
-    const X = L.map(o => [IT(o.x.id).zh, o.use, o.avg.toFixed(1), o.x.a, o.x.b, o.left === Infinity ? '—' : Math.floor(o.left), o.x.safe, o.sug]);
+    const P1 = pOk('po'), H = ['品項', '建議進貨'].concat(P1 ? ['叫貨中'] : [], ['可撐天數', '日均', locName('A') + '正常', locName('B'), '安全庫存', '期間用量']), iL = P1 ? 3 : 2; // 手機上先看得到要進幾個
+    const X = L.map(o => [IT(o.x.id).zh, o.sug].concat(P1 ? [o.po || '—'] : [], [o.left === Infinity ? '—' : Math.floor(o.left), o.avg.toFixed(1), o.x.a, o.x.b, o.x.safe, o.use]));
     const need = L.filter(o => o.sug > 0).length;
     $('#out').innerHTML = `<div class="card"><div class="sec" style="margin-top:0">建議進貨（備貨 ${cover} 天）　<span class="muted" style="font-weight:400">${need} 個品項需要進貨</span></div>
       ${N < r.days ? `<p style="color:var(--red);font-size:13px;margin:0 0 8px"><b>日均是用 ${N} 天算的，不是 ${r.days} 天。</b>系統從 ${esc(r.since)} 才有用量紀錄${N < 14 ? '，天數還少，數字會比較不準' : ''}。</p>` : `<p class="hint" style="margin-top:0">日均用 ${N} 天的用量計算。</p>`}
-      <div class="tw"><table class="t pt"><thead><tr>${H.map((h, i) => `<th class="${i ? 'n' : ''}">${esc(h)}</th>`).join('')}</tr></thead><tbody>${L.map((o, k) => `<tr>${X[k].map((v, i) => `<td class="${i ? 'n' : 'st'}"${i === 5 && o.left < cover ? ' style="color:var(--red);font-weight:700"' : ''}${i === 7 && o.sug ? ' style="font-weight:700"' : ''}>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <div class="tw"><table class="t pt"><thead><tr>${H.map((h, i) => `<th class="${i ? 'n' : ''}">${esc(h)}</th>`).join('')}</tr></thead><tbody>${L.map((o, k) => `<tr>${X[k].map((v, i) => `<td class="${i ? 'n' : 'st'}"${i === iL && o.left < cover ? ' style="color:var(--red);font-weight:700"' : ''}${i === 1 && o.sug ? ' style="font-weight:700"' : ''}>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       <p class="hint">紅字 = 可撐天數少於備貨天數。這是依過去用量估算，旺季、活動或新品項請自行加減。</p>
-      <div class="row noprint" style="margin-top:8px"><button class="btn" id="ex">匯出</button></div></div>`;
+      <div class="row noprint" style="margin-top:8px">${P1 && need && can('進貨') ? '<button class="btn pri" id="mkpo">用建議數量叫貨</button>' : ''}<button class="btn" id="ex">匯出</button></div></div>`;
+    if ($('#mkpo')) $('#mkpo').onclick = () => { S.poFill = {}; L.forEach(o => { if (o.sug) S.poFill[o.x.id] = o.sug; }); go('po', 'NEW'); };
     $('#ex').onclick = () => run(() => exportT('進貨建議_' + S.today, H, X));
   });
   $('#q').onclick = q; $('#dy').onchange = q; q();
+}
+
+/* ================= 叫貨中（叫了還沒到） ================= */
+async function pPo(arg){
+  const w = can('進貨'), fill = S.poFill || {}; S.poFill = null;
+  if (arg === 'NEW' && w) return poForm(fill);
+  const r = await call('apiPo');
+  const grp = L => { const m = {}; L.forEach(x => (m[x.id] = m[x.id] || []).push(x)); return Object.keys(m).sort().map(id => m[id].sort((a, b) => IT(a.itemId).sort - IT(b.itemId).sort)); };
+  const head = L => `<div class="rh2"><b>${esc(L[0].time.slice(5, 10).replace('-', '/'))} 叫的　<span class="muted" style="font-weight:400">${esc(L[0].user)}</span></b>${L[0].eta ? `<span class="tag ${L[0].eta < S.today ? 'dr' : 'gr'}">預計 ${esc(L[0].eta.slice(5).replace('-', '/'))} 到${L[0].eta < S.today ? '，已經過了' : ''}</span>` : ''}</div>${L[0].note ? `<div class="hint" style="margin:2px 0 6px">${esc(L[0].note)}</div>` : ''}`;
+  const st = x => x.got >= x.qty ? '<span class="tag">到齊了</span>' : x.closed ? `<span class="tag gr">到 ${x.got}，其餘取消</span>` : `<b>還差 ${x.qty - x.got}</b>　<span class="muted">到 ${x.got}／叫 ${x.qty}</span>`;
+  const body = L => L.map(x => `<div class="poi"><span>${esc(IT(x.itemId).zh)}</span><span>${st(x)}</span></div>`).join('');
+  const O = grp(r.open), D = grp(r.old).reverse();
+  P().innerHTML = (w ? `<button class="cta" id="mk" type="button">${ico('M12 5v14M5 12h14')}新增叫貨</button>` : '') +
+    (O.length ? O.map(L => `<div class="card">${head(L)}${body(L)}${w ? `<div class="row" style="margin-top:10px"><button class="btn pri" data-in="${esc(L[0].id)}">到貨了，登記進貨</button><button class="btn" data-close="${esc(L[0].id)}">剩下的不等了</button></div>` : ''}</div>`).join('') : '<div class="card muted">目前沒有叫了還沒到的貨。叫貨之後在這裡記一筆，「進貨建議」就會扣掉，不會重複叫。</div>') +
+    (D.length ? `<details class="card"><summary style="cursor:pointer"><b>已經結束的</b>　<span class="muted">最近 ${D.length} 張</span></summary>${D.map(L => `<div style="margin-top:14px">${head(L)}${body(L)}</div>`).join('')}</details>` : '');
+  if ($('#mk')) $('#mk').onclick = () => go('po', 'NEW');
+  $$('[data-in]').forEach(b => b.onclick = () => { S.poIn = b.dataset.in; go('io', '進貨'); });
+  $$('[data-close]').forEach(b => b.onclick = () => run(async () => {
+    const L = O.find(x => x[0].id === b.dataset.close).filter(x => !x.closed && x.got < x.qty);
+    if (!await modal('剩下的不等了？', '<p>這些不會再到了，「進貨建議」會重新把它們算進去。已經到的不受影響。</p>' + sumTable(['品項', '還沒到'], L.map(x => [IT(x.itemId).zh, x.qty - x.got])), [{t:'再等等', v:false}, {t:'不等了', cls:'red', v:true}])) return;
+    await call('apiPoClose', b.dataset.close); toast('已取消還沒到的'); pPo();
+  }));
+}
+function poForm(fill){
+  const rid = newRid(); // 斷線重按，後端只會記一次
+  P().innerHTML = `<div class="card"><div class="row"><label>預計到貨日<input type="date" id="eta" min="${S.today}"></label><label style="flex:1;min-width:160px">備註<input id="note" placeholder="選填，例：廠商、訂單號碼"></label></div>
+    <p class="hint">這裡只記「叫了多少」，不會動到庫存。貨到了再登記進貨。${Object.keys(fill).length ? '<br>已帶入「進貨建議」的數量，可以改。' : ''}</p></div>
+    <div class="tw"><table class="t cards slim" id="tb"><thead><tr><th>品項</th><th>叫幾個</th></tr></thead><tbody>${itemsOn().map(i => `<tr data-item="${esc(i.id)}"><td>${iname(i)}</td><td class="qc"><input type="number" class="q" min="0" step="1" value="${fill[i.id] || 0}" inputmode="numeric"></td></tr>`).join('')}</tbody></table></div>
+    <div class="bar"><button class="btn" id="back">回叫貨中</button><button class="btn pri" id="go">記下叫貨</button></div>`;
+  markQty();
+  $('#back').onclick = async () => { if (await leave()) go('po'); };
+  $('#go').onclick = () => run(async () => {
+    const lines = $$('#tb tbody tr').map(tr => ({itemId: tr.dataset.item, qty: intVal($('.q', tr))})).filter(l => l.qty);
+    if (!lines.length) throw new Error('沒有輸入任何數量');
+    if (!await confirmBox('確認叫貨', `<p>預計到貨：<b>${esc($('#eta').value || '沒填')}</b></p>` + sumTable(['品項', '數量'], lines.map(l => [IT(l.itemId).zh, l.qty]), 1))) return;
+    await call('apiPoSave', {lines, eta: $('#eta').value, note: $('#note').value, rid});
+    $$('#tb .q').forEach(x => x.value = 0); toast('已記下叫貨'); go('po');
+  });
 }
 
 /* ================= 入帳核對 ================= */
@@ -1849,15 +2117,17 @@ function pPost(){
 }
 
 /* ================= 異動明細 ================= */
+/** 打「9樓備品室」「A倉」「a」「1301房」都認得 */
+function locCode(v){ v = String(v || '').trim(); const u = v.toUpperCase(); return v === locName('A') || /^A ?倉?$/.test(u) ? 'A' : v === locName('B') || /^B ?倉?$/.test(u) ? 'B' : u.replace(/房$/, ''); }
 function pLog(){
   const types = ['進貨', '轉入', '轉出', '出庫', '補入房', '房內消耗', '即期更換-換出', '即期更換-換入', '即期販售', '銷售', '破損', '破損補入', '過期', '自動過期', '申報扣除', '期初匯入', '盤點增加', '盤點減少', '盤點無差異', '資料修正增加', '資料修正減少', '退回', '撤回'];
   const t0 = new Date(Date.UTC(...S.today.split('-').map((x, i) => i === 1 ? x - 1 : +x)) - 6 * 864e5).toISOString().slice(0, 10);
   P().innerHTML = `<div class="card"><div class="row"><label>起日<input type="date" id="f" value="${t0}"></label><label>迄日<input type="date" id="t" value="${S.today}"></label>
     <label>類別<select id="ty"><option value="">全部</option>${types.map(t => `<option>${t}</option>`).join('')}</select></label>
     <label>品項<select id="it"><option value="">全部</option>${S.items.map(i => `<option value="${i.id}">${esc(i.zh)}</option>`).join('')}</select></label>
-    <label>位置<input id="lc" placeholder="A / B / 房號" style="width:110px"></label><button class="btn pri" id="q">查詢</button></div></div><div id="out"></div>`;
+    <label>位置<input id="lc" list="lcs" placeholder="倉庫或房號" autocomplete="off" style="width:130px"><datalist id="lcs"><option value="${esc(locName('A'))}"><option value="${esc(locName('B'))}"></datalist></label><button class="btn pri" id="q">查詢</button></div></div><div id="out"></div>`;
   $('#q').onclick = () => run(async () => {
-    const cond = {from: $('#f').value, to: $('#t').value, type: $('#ty').value, itemId: $('#it').value, loc: $('#lc').value.trim().toUpperCase()};
+    const cond = {from: $('#f').value, to: $('#t').value, type: $('#ty').value, itemId: $('#it').value, loc: locCode($('#lc').value)};
     const r = await call('apiLog', cond);
     const H = ['時間', '單號', '類別', '品項ID', '品名', '效期', '數量', '來源', '目的', '狀態', '人員', '備註'];
     const more = r.total > r.rows.length;
@@ -2028,6 +2298,9 @@ async function pItems(){
   $('#save').onclick = () => run(async () => {
     const C = changedRows(read, d.items).filter(x => x.b || x.v.zh.trim());
     if (!C.length) throw new Error('沒有任何修改');
+    const off = C.filter(x => x.b && x.b.on && !x.v.on).map(x => x.v.id), left = [];
+    if (off.length) (await call('apiStock').catch(() => [])).filter(r => off.indexOf(r.id) >= 0).forEach(r => { const a = r.aN + r.aNear + r.aDmg + r.aExp; if (a + r.b + r.rooms) left.push([r.zh, a, r.b, r.rooms]); });
+    if (left.length && !await modal('這些品項還有庫存', '<p>停用之後，補入房、出庫、銷售都選不到，剩下的會留在原地。建議先用完或收回來，再停用。</p>' + sumTable(['品項', locName('A'), locName('B'), '房間'], left), [{t:'先不停用', cls:'pri', v:false}, {t:'還是要停用', v:true}])) return;
     if (!await confirmBox('儲存品項', `<p>修改 ${C.filter(x => x.b).length} 項、新增 ${C.filter(x => !x.b).length} 項：<b>${C.map(x => esc(x.v.zh)).join('、')}</b></p>`)) return;
     S.items = await call('apiSaveItems', {rows: C.map(x => Object.assign({}, x.v, {base: x.b}))});
     toast('品項已儲存'); pItems();
@@ -2269,7 +2542,7 @@ async function roomBuild(){
 
 /* ================= 啟動 ================= */
 function showLogin(msg){
-  document.body.classList.add('nologin');
+  document.body.classList.add('nologin'); S.page = '';
   $('#nav').innerHTML = ''; $('#who').textContent = '';
   V().innerHTML = `<div class="card" style="max-width:380px;margin:30px auto"><h3 style="margin-top:0">登入</h3>
     ${msg ? `<p class="hint">${esc(msg)}</p>` : ''}
